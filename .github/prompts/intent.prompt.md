@@ -13,9 +13,10 @@ Antes de responder:
 1. Lee `aidlc/spaces/default/memory/README.md`.
 2. Lee `aidlc/spaces/default/memory/phases/construction.md`.
 3. Lee `aidlc/spaces/default/memory/phases/intent-lifecycle.json`.
-4. Revisa los directorios existentes en `aidlc/spaces/default/intents/` para
+4. Lee `aidlc/spaces/default/memory/intent-motor-prompt.md` (estructura de backlog en SPECIFICATION).
+5. Revisa los directorios existentes en `aidlc/spaces/default/intents/` para
    obtener el siguiente identificador numérico disponible.
-5. Si existe un intent cerrado, revisa su formato de tiempos, evidencias,
+6. Si existe un intent cerrado, revisa su formato de tiempos, evidencias,
    métricas y auditoría, sin copiar sus requisitos de negocio.
 
 ## Inicio determinista
@@ -88,6 +89,64 @@ Cuando ya exista información suficiente para identificar el nuevo intent:
 
 El dashboard se actualizará posteriormente mediante su generador habitual. No
 uses `localStorage` como fuente de verdad del ciclo.
+
+## Generación de backlog en SPECIFICATION
+
+**CRÍTICO**: Al llegar a la fase SPECIFICATION, genera automáticamente `backlog.json`:
+
+1. **Solo incluir épicas + HUs de IMPLEMENTACIÓN**, NO análisis ni investigación:
+   - ✅ Crear tablas/schemas
+   - ✅ Migrar datos
+   - ✅ Validar integridad
+   - ✅ Crear scripts
+   - ✅ Implementar features
+   - ✅ Escribir tests
+   - ❌ Analizar requisitos
+   - ❌ Especificar campos
+   - ❌ Diseñar arquitectura
+
+2. **Estructura obligatoria del backlog.json**:
+   ```json
+   {
+     "version": 1,
+     "phase": "SPECIFICATION",
+     "items": [
+       {
+         "type": "EPICA",
+         "id": "EP-MIG-01",
+         "title": "...",
+         "description": "...",
+         "areas": ["Backend", "Base de datos"],
+         "status": "PENDIENTE",
+         "stories": [
+           {
+             "type": "HU",
+             "id": "HU-MIG-01-01",
+             "title": "...",
+             "description": "...",
+             "areas": ["Backend"],
+             "status": "PENDIENTE",
+             "acceptanceCriteria": ["Criterio 1", "Criterio 2"],
+             "dependsOn": ["..."]
+           }
+         ]
+       }
+     ]
+   }
+   ```
+
+3. **Validaciones antes de generar backlog**:
+   - [ ] intent.md tiene todas las 7 secciones
+   - [ ] Backlog tiene al menos 1 épica
+   - [ ] Cada HU tiene título, descripción, criterios de aceptación
+   - [ ] No hay HUs de análisis/diseño
+   - [ ] Dependencias no tienen ciclos
+   - [ ] `runtime-events.jsonl` está bien formado
+
+4. **Si hay errores de validación**:
+   - Reportar específicamente qué falta
+   - Pedir revisión antes de continuar
+   - No generar un backlog incompleto
 
 ## Metadatos de runtime
 

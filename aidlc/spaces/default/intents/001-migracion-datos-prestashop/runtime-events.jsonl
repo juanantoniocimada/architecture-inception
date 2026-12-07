@@ -1,6 +1,0 @@
-{"event":"intent.opened","intentId":"migracion-datos-prestashop","timestamp":"2026-12-07T13:00:00Z","estimated":false}
-{"event":"phase.entered","intentId":"migracion-datos-prestashop","phase":"DISCOVERY","timestamp":"2026-12-07T13:00:00Z","estimated":false}
-{"event":"phase.exited","intentId":"migracion-datos-prestashop","phase":"DISCOVERY","timestamp":"2026-12-07T13:20:00Z","durationMs":1200000,"estimated":false}
-{"event":"phase.entered","intentId":"migracion-datos-prestashop","phase":"INTENT","timestamp":"2026-12-07T13:20:00Z","estimated":false}
-{"event":"phase.exited","intentId":"migracion-datos-prestashop","phase":"INTENT","timestamp":"2026-12-07T13:21:00Z","durationMs":60000,"estimated":false}
-{"event":"phase.entered","intentId":"migracion-datos-prestashop","phase":"SPECIFICATION","timestamp":"2026-12-07T13:21:00Z","estimated":false}
