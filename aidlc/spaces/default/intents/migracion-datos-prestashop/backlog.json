@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "intent_id": "migracion-datos-prestashop",
+  "status": "SPECIFICATION",
+  "created_at": "2024-12-07T12:44:00Z",
+  "last_updated": "2024-12-07T12:44:00Z",
+  "backlog": [
+    {
+      "id": "SPEC-001",
+      "title": "Definir criterios de aceptación para migración de propiedades",
+      "description": "Establecer qué hace una migración exitosa: cada propiedad tiene título, descripción, categoría, al menos una imagen",
+      "phase": "SPECIFICATION",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "SPEC-002",
+      "title": "Definir criterios de aceptación para validación de fotos",
+      "description": "Especificar qué hace una foto válida: ruta accesible, hash calculado, vinculación correcta a propiedad",
+      "phase": "SPECIFICATION",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "SPEC-003",
+      "title": "Definir formato de reporte post-migración",
+      "description": "Crear template de reporte: propiedades migradas, fotos vinculadas, problemas encontrados, próximos pasos",
+      "phase": "SPECIFICATION",
+      "priority": "high",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "DESIGN-001",
+      "title": "Mapear categorías PrestaShop → Ubicación + Tipo",
+      "description": "Analizar estructura de ps_category y ps_category_lang para decodificar ubicación de categorías",
+      "phase": "DESIGN",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "DESIGN-002",
+      "title": "Mapear atributos PrestaShop → Campos inmobiliarios",
+      "description": "Analizar ps_product_attribute para extraer dormitorios, baños, m², año, plantas",
+      "phase": "DESIGN",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "DESIGN-003",
+      "title": "Deducir estructura de rutas de fotos",
+      "description": "Analizar ps_image y ps_image_lang para determinar patrón exacto de rutas",
+      "phase": "DESIGN",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "DESIGN-004",
+      "title": "Finalizar schema SQL con decisiones confirmadas",
+      "description": "Ajustar schema_proposed.sql: IDs sin AUTO_INCREMENT, campos dinámicos, índices optimizados",
+      "phase": "DESIGN",
+      "priority": "high",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "CONSTRUCTION-001",
+      "title": "Crear script de creación de BD e tablas",
+      "description": "Script 1: CREATE DATABASE idealcasa + CREATE TABLE según schema finalizado",
+      "phase": "CONSTRUCTION",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "CONSTRUCTION-002",
+      "title": "Crear script de migración de categorías",
+      "description": "Script 2: Mapear ps_category → property_categories con ubicación decodificada",
+      "phase": "CONSTRUCTION",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "CONSTRUCTION-003",
+      "title": "Crear script de migración de propiedades",
+      "description": "Script 3: Migrar ps_product → properties preservando IDs, extrayendo atributos",
+      "phase": "CONSTRUCTION",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "CONSTRUCTION-004",
+      "title": "Crear script de migración de imágenes",
+      "description": "Script 4: Mapear ps_image → property_images con validación de rutas, cálculo de hash",
+      "phase": "CONSTRUCTION",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "CONSTRUCTION-005",
+      "title": "Crear script de validación post-migración",
+      "description": "Script 5: Verificar integridad, generar reporte, identificar problemas",
+      "phase": "CONSTRUCTION",
+      "priority": "high",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "CONSTRUCTION-006",
+      "title": "Documentar procedimiento de migración",
+      "description": "README con pasos, scripts en orden, cómo reproducir en otros entornos",
+      "phase": "CONSTRUCTION",
+      "priority": "high",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "TECHNICAL_REVIEW-001",
+      "title": "Revisar scripts SQL: complejidad, compatibilidad, integridad",
+      "description": "Analizar cada script: líneas, complejidad ciclomática, transacciones, rollback",
+      "phase": "TECHNICAL_REVIEW",
+      "priority": "high",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "TECHNICAL_REVIEW-002",
+      "title": "Ejecutar migración en entorno local",
+      "description": "Crear BD local idealcasa y ejecutar scripts secuencialmente",
+      "phase": "TECHNICAL_REVIEW",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "TECHNICAL_REVIEW-003",
+      "title": "Generar reporte técnico de migración",
+      "description": "Propiedades migradas, imágenes vinculadas, problemas, estadísticas, SQL de auditoría",
+      "phase": "TECHNICAL_REVIEW",
+      "priority": "high",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "BUSINESS_VALIDATION-001",
+      "title": "Validar con negocio que estructura sirve",
+      "description": "Confirmar que campos propuestos son suficientes, que categorías decodificadas tienen sentido",
+      "phase": "BUSINESS_VALIDATION",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "@juanantoniocimada",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "BUSINESS_VALIDATION-002",
+      "title": "Verificar fotos y vincularlas correctamente",
+      "description": "Contrastar con web actual que cada propiedad tiene foto correcta, rutas válidas",
+      "phase": "BUSINESS_VALIDATION",
+      "priority": "critical",
+      "status": "pending",
+      "assignee": "@juanantoniocimada",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "BUSINESS_VALIDATION-003",
+      "title": "Validar ubicaciones y características extraídas",
+      "description": "Revisar que ciudades, barrios, habitaciones, baños sean correctas para muestra de propiedades",
+      "phase": "BUSINESS_VALIDATION",
+      "priority": "high",
+      "status": "pending",
+      "assignee": "@juanantoniocimada",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "OUTCOME_REVIEW-001",
+      "title": "Documentar lecciones aprendidas",
+      "description": "Qué funcionó, qué fue difícil, cómo mejorar para futuras migraciones",
+      "phase": "OUTCOME_REVIEW",
+      "priority": "medium",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    },
+    {
+      "id": "OUTCOME_REVIEW-002",
+      "title": "Registrar métricas finales",
+      "description": "Tiempo total, propiedades migradas, imágenes, tasa de éxito, próximos intents",
+      "phase": "OUTCOME_REVIEW",
+      "priority": "medium",
+      "status": "pending",
+      "assignee": "copilot",
+      "created_at": "2024-12-07T12:44:00Z"
+    }
+  ],
+  "summary": {
+    "total_tasks": 20,
+    "by_phase": {
+      "SPECIFICATION": 3,
+      "DESIGN": 4,
+      "CONSTRUCTION": 6,
+      "TECHNICAL_REVIEW": 3,
+      "BUSINESS_VALIDATION": 3,
+      "OUTCOME_REVIEW": 2
+    },
+    "by_priority": {
+      "critical": 10,
+      "high": 7,
+      "medium": 3
+    },
+    "by_status": {
+      "pending": 20,
+      "in_progress": 0,
+      "completed": 0,
+      "blocked": 0
+    }
+  }
+}

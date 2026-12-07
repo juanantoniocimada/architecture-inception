@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "intent_id": "migracion-datos-prestashop",
+  "type": "data_migration",
+  "verification_type": "technical_and_business",
+  "criteria": [
+    {
+      "id": "VER-001",
+      "category": "Data Integrity",
+      "description": "Todas las propiedades se migran con ID, referencia, título, descripción, categoría",
+      "phase": "TECHNICAL_REVIEW",
+      "status": "pending",
+      "evidence_required": "Query count + sample records",
+      "expected_result": "100% de propiedades activas migradas"
+    },
+    {
+      "id": "VER-002",
+      "category": "Image Linking",
+      "description": "Cada imagen está vinculada a su propiedad correcta con ruta válida",
+      "phase": "TECHNICAL_REVIEW",
+      "status": "pending",
+      "evidence_required": "Screenshots de Datasette, validación de rutas",
+      "expected_result": "500+ imágenes vinculadas, 0 rutas rotas"
+    },
+    {
+      "id": "VER-003",
+      "category": "Category Mapping",
+      "description": "Categorías PrestaShop mapeadas correctamente a ubicación + tipo",
+      "phase": "TECHNICAL_REVIEW",
+      "status": "pending",
+      "evidence_required": "Tabla de mapeos, ejemplos concretos",
+      "expected_result": "Mapeo 1:1 sin ambigüedades"
+    },
+    {
+      "id": "VER-004",
+      "category": "Attribute Extraction",
+      "description": "Atributos extraídos de PS a campos inmobiliarios (beds, baths, m2)",
+      "phase": "TECHNICAL_REVIEW",
+      "status": "pending",
+      "evidence_required": "Samples de propiedades con atributos",
+      "expected_result": "80%+ de propiedades con atributos completos"
+    },
+    {
+      "id": "VER-005",
+      "category": "No Data Loss",
+      "description": "BD origen no modificada, todas las decisiones registradas",
+      "phase": "TECHNICAL_REVIEW",
+      "status": "pending",
+      "evidence_required": "Audit log completo, comparación pre-post",
+      "expected_result": "BD origen idéntica, audit log >= 20 registros"
+    },
+    {
+      "id": "VER-006",
+      "category": "Frontend Compatibility",
+      "description": "Estructura sirve para mostrar inmuebles en web actual",
+      "phase": "BUSINESS_VALIDATION",
+      "status": "pending",
+      "evidence_required": "Screenshots de web con datos migrados",
+      "expected_result": "Inmuebles se muestran correctamente con fotos"
+    },
+    {
+      "id": "VER-007",
+      "category": "Photo Accuracy",
+      "description": "Cada propiedad en web actual tiene foto correcta post-migración",
+      "phase": "BUSINESS_VALIDATION",
+      "status": "pending",
+      "evidence_required": "Video .webm mostrando 10+ propiedades, foto correcta",
+      "expected_result": "100% de fotos coinciden entre web antigua y nueva BD"
+    },
+    {
+      "id": "VER-008",
+      "category": "Location Data",
+      "description": "Ubicaciones (ciudad, barrio) se decodifican correctamente de categorías",
+      "phase": "BUSINESS_VALIDATION",
+      "status": "pending",
+      "evidence_required": "Muestra de 5-10 propiedades con ubicación",
+      "expected_result": "Ubicaciones reconocibles y correctas"
+    },
+    {
+      "id": "VER-009",
+      "category": "Reproducibility",
+      "description": "Scripts pueden ejecutarse en nuevo entorno sin duplicados",
+      "phase": "TECHNICAL_REVIEW",
+      "status": "pending",
+      "evidence_required": "Ejecución en BD limpia, idempotency test",
+      "expected_result": "2ª ejecución da idéntico resultado"
+    },
+    {
+      "id": "VER-010",
+      "category": "Reporting",
+      "description": "Reporte de migración claro con estadísticas y problemas",
+      "phase": "TECHNICAL_REVIEW",
+      "status": "pending",
+      "evidence_required": "Reporte JSON + markdown",
+      "expected_result": "Reporte legible con 15+ métricas"
+    }
+  ],
+  "evidence_artifacts": [
+    {
+      "type": "screenshot",
+      "phase": "TECHNICAL_REVIEW",
+      "description": "Datasette: propiedades migradas",
+      "path": "aidlc/artifacts/visual-check/migracion-datos-prestashop/datasette-properties.png",
+      "status": "pending"
+    },
+    {
+      "type": "screenshot",
+      "phase": "TECHNICAL_REVIEW",
+      "description": "Datasette: imágenes y vinculaciones",
+      "path": "aidlc/artifacts/visual-check/migracion-datos-prestashop/datasette-images.png",
+      "status": "pending"
+    },
+    {
+      "type": "screenshot",
+      "phase": "TECHNICAL_REVIEW",
+      "description": "Datasette: categorías y mapeos",
+      "path": "aidlc/artifacts/visual-check/migracion-datos-prestashop/datasette-categories.png",
+      "status": "pending"
+    },
+    {
+      "type": "screenshot",
+      "phase": "BUSINESS_VALIDATION",
+      "description": "Web: Propiedades mostrándose con fotos",
+      "path": "aidlc/artifacts/visual-check/migracion-datos-prestashop/web-properties.png",
+      "status": "pending"
+    },
+    {
+      "type": "video",
+      "phase": "BUSINESS_VALIDATION",
+      "description": "Video (.webm): Validación de 10+ propiedades con fotos correctas",
+      "path": "aidlc/artifacts/visual-check/migracion-datos-prestashop/validation.webm",
+      "status": "pending",
+      "duration_seconds": 120,
+      "required": true
+    },
+    {
+      "type": "document",
+      "phase": "TECHNICAL_REVIEW",
+      "description": "Reporte JSON de migración",
+      "path": "aidlc/artifacts/visual-check/migracion-datos-prestashop/migration-report.json",
+      "status": "pending"
+    },
+    {
+      "type": "document",
+      "phase": "TECHNICAL_REVIEW",
+      "description": "Audit log completo",
+      "path": "aidlc/artifacts/visual-check/migracion-datos-prestashop/audit.log",
+      "status": "pending"
+    }
+  ],
+  "blocking_issues": [],
+  "notes": "Para migraciones de datos: usar Datasette para mostrar datos sin sensibilidad. Vídeo requerido para validación final de fotos contra web actual."
+}
