@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "phase": "DISCOVERY",
+  "phase": "SPECIFICATION",
   "items": [
     {
       "type": "EPICA",
