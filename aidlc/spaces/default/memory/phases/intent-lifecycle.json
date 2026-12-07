@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "phases": [
+    {
+      "id": "DISCOVERY",
+      "name": "Descubrimiento",
+      "description": "Confirmar el problema, las personas afectadas y la evidencia disponible."
+    },
+    {
+      "id": "INTENT",
+      "name": "Intención",
+      "description": "Validar el qué, el porqué, el alcance y las preguntas pendientes."
+    },
+    {
+      "id": "SPECIFICATION",
+      "name": "Especificación",
+      "description": "Convertir la intención en comportamiento comprobable."
+    },
+    {
+      "id": "DESIGN",
+      "name": "Diseño",
+      "description": "Decidir la solución técnica sin alterar el objetivo de negocio."
+    },
+    {
+      "id": "CONSTRUCTION",
+      "name": "Construcción",
+      "description": "Implementar el cambio y su documentación relacionada."
+    },
+    {
+      "id": "TECHNICAL_REVIEW",
+      "name": "Revisión técnica",
+      "description": "Comprobar calidad, compatibilidad y criterios técnicos."
+    },
+    {
+      "id": "BUSINESS_VALIDATION",
+      "name": "Validación de negocio",
+      "description": "Comprobar con el área solicitante que se resuelve la necesidad."
+    },
+    {
+      "id": "OUTCOME_REVIEW",
+      "name": "Revisión de resultados",
+      "description": "Registrar aprendizaje, métricas y próximos intents."
+    }
+  ]
+}

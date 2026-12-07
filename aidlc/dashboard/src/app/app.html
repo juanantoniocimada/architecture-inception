@@ -1,0 +1,750 @@
+<div class="admin-shell">
+  <aside class="sidebar">
+    <a class="product" href="/" aria-label="Panel AI-DLC">
+      <span class="product-mark">A</span>
+      <span>
+        <strong>AI-DLC</strong>
+        <small>Control interno</small>
+      </span>
+    </a>
+
+    <nav aria-label="Navegación principal">
+      <p>Navegación</p>
+      <a class="nav-item" href="#intents" [class.active]="section() === 'intents'" (click)="selectSection('intents')">
+        <span class="nav-icon" aria-hidden="true">▤</span>
+        Intents
+        <span class="nav-count">{{ intents().length }}</span>
+      </a>
+      <span class="nav-item disabled">
+        <span class="nav-icon" aria-hidden="true">⌁</span>
+        Espacios
+      </span>
+      <a class="nav-item" href="#memory" [class.active]="section() === 'memory'" (click)="selectSection('memory')">
+        <span class="nav-icon" aria-hidden="true">◫</span>
+        Memoria
+        <span class="nav-count">{{ memoryDocuments().length }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-note">
+      <span class="live-dot" aria-hidden="true"></span>
+      Datos generados desde intents y memoria
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <span>Espacios</span>
+        <span aria-hidden="true">/</span>
+        <strong>default</strong>
+      </div>
+      <div class="topbar-actions">
+        <nav class="service-links" aria-label="Servicios Carmelita">
+          <a class="service-link" href="http://localhost:4300" title="http://localhost:4300" target="_blank" rel="noopener noreferrer">
+            <span>Front</span><code>4300</code>
+          </a>
+          <a class="service-link" href="http://localhost:3000" title="http://localhost:3000" target="_blank" rel="noopener noreferrer">
+            <span>Back</span><code>3000</code>
+          </a>
+          <a class="service-link" href="http://127.0.0.1:8001" title="http://127.0.0.1:8001" target="_blank" rel="noopener noreferrer">
+            <span>BD</span><code>8001</code>
+          </a>
+          <a class="service-link" href="http://localhost:4301" title="http://localhost:4301" target="_blank" rel="noopener noreferrer">
+            <span>Dashboard</span><code>4301</code>
+          </a>
+        </nav>
+        <span class="workspace-badge">Architecture Inception</span>
+      </div>
+    </header>
+
+    <div class="content">
+      @if (section() === 'memory') {
+      <section class="page-heading" id="memory">
+        <div>
+          <p class="eyebrow">Documentación compartida</p>
+          <h1>Memoria</h1>
+          <p>Documentos comunes del espacio, independientes de los intents.</p>
+        </div>
+        <div class="source-info">
+          <span>Origen</span>
+          <strong>spaces/default/memory</strong>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel-heading">
+          <div>
+            <h2>Documentos de memoria</h2>
+            <p>Archivos Markdown de la carpeta principal de memoria.</p>
+          </div>
+          <span class="updated">Generado {{ generatedAt() || '—' }}</span>
+        </div>
+        @if (loadError()) {
+          <div class="error-state" role="alert">{{ loadError() }}</div>
+        } @else if (loading()) {
+          <div class="loading-state">Leyendo documentos…</div>
+        } @else {
+          <div class="detail-section memory-documents">
+            <ul>
+              @for (document of memoryDocuments(); track document.name) {
+                <li>
+                  <button type="button" (click)="openMemoryDocument(document)">
+                    {{ document.name }} <span class="document-arrow" aria-hidden="true">→</span>
+                  </button>
+                </li>
+              } @empty {
+                <li class="empty-state">No hay documentos de memoria.</li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+      }
+
+      @if (section() === 'intents' && !detailVisible()) {
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">Gestión del proyecto</p>
+          <h1>Intents</h1>
+          <p>Documentación de iniciativas mostrada como tareas de seguimiento.</p>
+        </div>
+        <div class="source-info">
+          <span>Origen</span>
+          <strong>spaces/default/intents</strong>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Resumen">
+        <article>
+          <span>Total de intents</span>
+          <strong>{{ intents().length }}</strong>
+          <small>Carpetas detectadas</small>
+        </article>
+        <article>
+          <span>Áreas</span>
+          <strong>{{ areas().length }}</strong>
+          <small>Detectadas en el contenido</small>
+        </article>
+        <article>
+          <span>Documentos</span>
+          <strong>{{ totalDocuments() }}</strong>
+          <small>Archivos Markdown</small>
+        </article>
+      </section>
+
+      <section class="workspace" id="intents">
+        <div class="panel-heading">
+          <div>
+            <h2>Listado de intents</h2>
+            <p>Selecciona una fila para consultar su resumen.</p>
+          </div>
+          <span class="updated">Generado {{ generatedAt() || '—' }}</span>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-field">
+            <span aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              placeholder="Buscar por id, título o descripción"
+              aria-label="Buscar intents"
+              [value]="search()"
+              (input)="updateSearch($any($event.target).value)"
+            />
+          </label>
+
+          <label class="area-filter">
+            <span>Área</span>
+            <select
+              [value]="selectedArea()"
+              (change)="selectArea($any($event.target).value)"
+              aria-label="Filtrar por área"
+            >
+              <option>Todas</option>
+              @for (area of areas(); track area) {
+                <option [value]="area">{{ area }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        @if (loadError()) {
+          <div class="error-state" role="alert">{{ loadError() }}</div>
+        } @else if (loading()) {
+          <div class="loading-state">Leyendo intents…</div>
+        } @else {
+          <div class="table-layout">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Intent</th>
+                    <th>Descripción</th>
+                    <th>Áreas</th>
+                    <th>Progreso</th>
+                    <th>Audit</th>
+                    <th>Evidencias</th>
+                    <th>Documentos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (intent of filteredIntents(); track intent.id) {
+                    <tr
+                      tabindex="0"
+                      [class.selected]="selectedIntent()?.slug === intent.slug"
+                      (click)="openIntent(intent)"
+                      (keydown.enter)="openIntent(intent)"
+                    >
+                      <td>
+                        <span class="intent-id">{{ intent.id }}</span>
+                        <strong>{{ intent.title }}</strong>
+                        <small>{{ intent.status }}</small>
+                      </td>
+                      <td class="description-cell">{{ intent.description }}</td>
+                      <td>
+                        <div class="tag-list">
+                          @for (area of intent.areas; track area) {
+                            <span>{{ area }}</span>
+                          }
+                        </div>
+                      </td>
+                      <td>
+                        <div class="table-progress" aria-label="Progreso del intent">
+                          <span>{{ phaseProgressForIntent(intent) }}%</span>
+                          <div><i [style.width.%]="phaseProgressForIntent(intent)"></i></div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="compact-badge" [class.available]="intent.chatAvailable">
+                          {{ intent.chatAvailable ? 'Disponible' : 'Pendiente' }}
+                        </span>
+                      </td>
+                      <td>{{ intent.visualEvidence.length }}</td>
+                      <td>{{ intent.documents.length }}</td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td class="empty-state" colspan="7">No hay intents que coincidan.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        }
+      </section>
+      }
+
+      @if (detailVisible()) {
+      @if (selectedIntent(); as intent) {
+        <section class="intent-detail" id="intent-detail" aria-labelledby="intent-detail-title">
+          <div class="panel-heading">
+            <div>
+              <button class="back-button" type="button" (click)="returnToIntentList()">
+                ← Volver a intents
+              </button>
+              <span class="detail-label">Detalle del intent {{ intent.id }}</span>
+              <h2 id="intent-detail-title">{{ intent.title }}</h2>
+              <p>{{ intent.description }}</p>
+            </div>
+            <strong class="status-pill"><i aria-hidden="true"></i>{{ intent.status }}</strong>
+          </div>
+
+          <div class="detail-tabs" role="tablist" aria-label="Secciones del intent">
+            <button
+              type="button"
+              role="tab"
+              [class.active]="detailTab() === 'summary'"
+              [attr.aria-selected]="detailTab() === 'summary'"
+              (click)="selectDetailTab('summary')"
+            >
+              Resumen
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [class.active]="detailTab() === 'backlog'"
+              [attr.aria-selected]="detailTab() === 'backlog'"
+              (click)="selectDetailTab('backlog')"
+            >
+              Backlog
+              @if (intent.backlog; as backlog) {
+                <span class="tab-count">{{ backlog.items.length }}</span>
+              }
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [class.active]="detailTab() === 'code'"
+              [attr.aria-selected]="detailTab() === 'code'"
+              (click)="selectDetailTab('code')"
+            >
+              Código
+              <span class="tab-outcome" [class.ko]="codeOutcome(intent) === 'KO'">{{ codeOutcome(intent) }}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [class.active]="detailTab() === 'audit'"
+              [attr.aria-selected]="detailTab() === 'audit'"
+              (click)="selectDetailTab('audit')"
+            >
+              Audit
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [class.active]="detailTab() === 'evidence'"
+              [attr.aria-selected]="detailTab() === 'evidence'"
+              (click)="selectDetailTab('evidence')"
+            >
+              Evidencias
+            </button>
+          </div>
+
+          <div
+            class="detail-grid"
+            [class.focus-view]="detailTab() === 'backlog' || detailTab() === 'audit' || detailTab() === 'evidence'"
+          >
+            <div [class.audit-hidden]="detailTab() === 'backlog' || detailTab() === 'audit' || detailTab() === 'evidence'">
+              @if (detailTab() === 'summary') {
+              @if (intent.phases.length > 0) {
+                <div class="detail-section phase-section">
+                  <div class="phase-heading">
+                    <span>Fase AI-DLC</span>
+                    <strong>{{ phaseProgress(intent) }}%</strong>
+                  </div>
+                  <div class="phase-orbit" role="progressbar" aria-label="Progreso circular de fases AI-DLC" [attr.aria-valuenow]="phaseProgress(intent)" aria-valuemin="0" aria-valuemax="100">
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                      <circle class="phase-orbit-track" cx="50" cy="50" r="44"></circle>
+                      <circle class="phase-orbit-value" cx="50" cy="50" r="44" [attr.stroke-dashoffset]="phaseDashOffset(intent)"></circle>
+                    </svg>
+                    <div class="phase-orbit-value-label">
+                      <strong>{{ phaseProgress(intent) }}%</strong>
+                      <small>{{ intent.phases[activePhaseIndex()].name }}</small>
+                    </div>
+                  </div>
+                  <ol class="phase-list">
+                    @for (phase of intent.phases; track phase.id; let phaseIndex = $index) {
+                      <li [class.current]="phaseIndex === activePhaseIndex()" [class.completed]="phaseIndex < activePhaseIndex()">
+                        <span class="phase-marker">{{ phaseIndex < activePhaseIndex() ? '✓' : phaseIndex + 1 }}</span>
+                        <div><strong>{{ phase.name }}</strong><small>{{ phase.description }}</small></div>
+                      </li>
+                    }
+                  </ol>
+                  <p>Vista de solo lectura basada en las transiciones documentadas.</p>
+                  <div class="phase-transactions">
+                    <span>Transiciones registradas</span>
+                    @if (phaseTransactions().length > 0) {
+                      <ol>
+                        @for (transaction of phaseTransactions(); track transaction.from + transaction.to) {
+                          <li>{{ transaction.from }} → {{ transaction.to }} <small>{{ transaction.timestamp }}</small></li>
+                        }
+                      </ol>
+                    } @else {
+                      <p class="empty-state">Todavía no hay transiciones registradas.</p>
+                    }
+                  </div>
+                </div>
+              }
+
+              <div class="detail-section timing-section">
+                <span>Tiempo del intent</span>
+                @if (intent.timing; as timing) {
+                  <div class="timing-summary">
+                    <strong>{{ formatDuration(timing.totalDurationMs) }}</strong>
+                    <small>{{ timing.estimated ? 'Estimado' : 'Exacto' }}</small>
+                  </div>
+                  @if (timing.models.length > 0) {
+                    <p class="timing-models"><strong>Modelo(s):</strong> {{ timing.models.join(', ') }}</p>
+                  }
+                  @if (timing.modelChanges.length > 0) {
+                    <p class="timing-models"><strong>Cambios de modelo:</strong>
+                      @for (change of timing.modelChanges; track change.timestamp) {
+                        <span>{{ change.from || 'no registrado' }} → {{ change.to || 'no registrado' }} ({{ change.timestamp }})</span>
+                      }
+                    </p>
+                  }
+                  <div class="timing-table" role="table" aria-label="Tiempos por fase">
+                    <div class="timing-row timing-header" role="row">
+                      <strong>Fase</strong><strong>Total</strong><strong>Humano</strong><strong>Modelo</strong><strong>Herramientas</strong>
+                    </div>
+                    @for (phase of intent.phases; track phase.id) {
+                      @if (phaseTiming(intent, phase.id); as timingPhase) {
+                        <div class="timing-row" role="row">
+                          <span>{{ phase.name }}</span>
+                          <span>{{ formatDuration(timingPhase.durationMs) }}</span>
+                          <span>{{ formatDuration(timingPhase.humanDurationMs) }}</span>
+                          <span>{{ formatDuration(timingPhase.modelDurationMs) }}</span>
+                          <span>{{ formatDuration(timingPhase.toolsDurationMs) }}</span>
+                        </div>
+                      }
+                    }
+                  </div>
+                  <small class="timing-note">Los valores estimados se muestran sin presentarlos como exactos.</small>
+                } @else {
+                  <p class="empty-state">No hay eventos automáticos del runtime para este intent.</p>
+                }
+              </div>
+
+              }
+              @if (detailTab() === 'code') {
+              <div class="detail-section complexity-intent-section">
+                <div class="section-heading-inline">
+                  <span>Complejidad del código generado</span>
+                  <span class="complexity-status {{ intent.complexity.status.toLocaleLowerCase() }}">{{ codeOutcome(intent) }}</span>
+                </div>
+                @if (intent.technicalReview.status !== 'OK') {
+                  <p class="video-required-warning">
+                    Revisión técnica: {{ intent.technicalReview.status }}.
+                    @for (issue of intent.technicalReview.issues; track issue) {
+                      <span>{{ issue }}</span>
+                    }
+                  </p>
+                }
+                @if (intent.complexity.status === 'NO_DISPONIBLE') {
+                  <p class="empty-state">No se han identificado funciones asociables a este intent.</p>
+                } @else {
+                  <p class="complexity-result">
+                    {{ intent.complexity.summary.total }} funciones analizadas.
+                    {{ intent.complexity.summary.high }} altas y
+                    {{ intent.complexity.summary.attention }} en atención.
+                  </p>
+                  @if (intent.complexity.status !== 'OK') {
+                    <button class="complexity-alert-button" type="button" (click)="openComplexityAlert(intent)">
+                      Ver código del hallazgo {{ codeOutcome(intent) }}
+                    </button>
+                  }
+                  <ul class="complexity-function-list">
+                    @for (item of intent.complexity.functions; track item.file + item.line + item.name) {
+                      <li>
+                        <strong>{{ item.name }}</strong>
+                        <span>{{ item.file }}:{{ item.line }}</span>
+                        <b class="complexity-status {{ item.status.toLocaleLowerCase() }}">{{ item.complexity }} · {{ item.status }}</b>
+                        <div class="function-metrics">
+                          <span>CC {{ item.complexity }}</span>
+                          <span>Cognitiva {{ item.cognitiveComplexity }}</span>
+                          <span>{{ item.lines }} líneas</span>
+                          <span>{{ item.parameters }} parámetros</span>
+                          <span>{{ item.returns }} returns</span>
+                          <span>Anidamiento {{ item.maxNesting }}</span>
+                          <span>{{ item.calls }} llamadas</span>
+                        </div>
+                        <button class="complexity-code-trigger" type="button" (click)="openComplexityFunction(item)">
+                          Ver código completo
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+              }
+
+              @if (detailTab() === 'summary') {
+              <div class="detail-section detail-data">
+                <span>Información del intent</span>
+                <article><strong>Intención</strong><p>{{ intent.details.intention || 'Sin información registrada.' }}</p></article>
+                <article><strong>Contexto</strong><p>{{ intent.details.context || 'Sin información registrada.' }}</p></article>
+                <article><strong>Resultado esperado</strong><p>{{ intent.details.result || 'Sin información registrada.' }}</p></article>
+                <article><strong>Alcance</strong><p>{{ intent.details.scope || 'Sin información registrada.' }}</p></article>
+                <article><strong>Criterios de aceptación</strong><p>{{ intent.details.acceptance || 'Sin información registrada.' }}</p></article>
+                <article><strong>Preguntas pendientes</strong><p>{{ intent.details.openQuestions || 'Sin información registrada.' }}</p></article>
+                <article><strong>Responsables y participantes</strong><p>{{ intent.details.stakeholders || 'Sin información registrada.' }}</p></article>
+              </div>
+
+              <div class="detail-section">
+                <span>Documentos del intent</span>
+                <ul>
+                  @for (document of intent.documents; track document) {
+                    <li><button type="button" (click)="openDocument(intent, document)"><span aria-hidden="true">▱</span>{{ document }}<span class="document-arrow" aria-hidden="true">→</span></button></li>
+                  }
+                </ul>
+                <code>spaces/default/intents/{{ intent.slug }}</code>
+              </div>
+
+              }
+            </div>
+
+            @if (detailTab() === 'backlog') {
+              <div class="detail-section backlog-detail">
+                <div class="section-heading-inline">
+                  <div>
+                    <span>Backlog de construcción</span>
+                    <p>Historias pequeñas y épicas verificables para implementar este intent.</p>
+                  </div>
+                  @if (intent.backlog; as backlog) {
+                    <strong>Implementación · {{ backlog.items.length }} elementos</strong>
+                  }
+                </div>
+                @if (intent.backlog; as backlog) {
+                  <div class="backlog-list">
+                    @for (item of backlog.items; track item.id) {
+                      <details class="backlog-card" open>
+                        <summary>
+                          <span class="backlog-type">{{ item.type }}</span>
+                          <strong>{{ item.id }} · {{ item.title }}</strong>
+                          <span class="compact-badge">{{ item.status }}</span>
+                        </summary>
+                        <div class="backlog-card-detail">
+                          <p>{{ item.description }}</p>
+                          <div class="backlog-areas">
+                            @for (area of item.areas; track area) {
+                              <span>{{ area }}</span>
+                            }
+                          </div>
+                          @if (item.dependsOn; as dependencies) {
+                            @if (dependencies.length > 0) {
+                              <p><strong>Depende de:</strong> {{ dependencies.join(', ') }}</p>
+                            }
+                          }
+                          @if (item.acceptanceCriteria; as criteria) {
+                            <strong>Criterios de aceptación</strong>
+                            <ul>
+                              @for (criterion of criteria; track criterion) {
+                                <li>{{ criterion }}</li>
+                              }
+                            </ul>
+                          }
+                          @if (item.stories; as stories) {
+                            <div class="backlog-stories">
+                              <strong>Historias de usuario de la épica</strong>
+                              @for (story of stories; track story.id) {
+                                <details class="backlog-story">
+                                  <summary>
+                                    <span>{{ story.id }}</span>
+                                    <strong>{{ story.title }}</strong>
+                                    <span class="compact-badge">{{ story.status }}</span>
+                                  </summary>
+                                  <div class="backlog-card-detail">
+                                    <p>{{ story.description }}</p>
+                                    <div class="backlog-areas">
+                                      @for (area of story.areas; track area) {
+                                        <span>{{ area }}</span>
+                                      }
+                                    </div>
+                                    @if (story.dependsOn; as storyDependencies) {
+                                      @if (storyDependencies.length > 0) {
+                                        <p><strong>Depende de:</strong> {{ storyDependencies.join(', ') }}</p>
+                                      }
+                                    }
+                                    <strong>Criterios de aceptación</strong>
+                                    <ul>
+                                      @for (criterion of story.acceptanceCriteria; track criterion) {
+                                        <li>{{ criterion }}</li>
+                                      }
+                                    </ul>
+                                  </div>
+                                </details>
+                              }
+                            </div>
+                          }
+                        </div>
+                      </details>
+                    }
+                  </div>
+                } @else {
+                  <p class="empty-state">Este intent todavía no tiene backlog.</p>
+                }
+              </div>
+            }
+
+            <div class="detail-column">
+              <div class="detail-section" [class.audit-hidden]="detailTab() !== 'audit'">
+                <span>Auditoría completa</span>
+                @if (chatLoading()) {
+                  <p class="loading-state">Leyendo auditoría…</p>
+                } @else if (chatError()) {
+                  <p class="error-state" role="alert">{{ chatError() }}</p>
+                } @else if (auditEvents().length > 0) {
+                  <div class="audit-thread">
+                    @for (event of auditEvents(); track $index) {
+                      <article class="audit-event" [class]="'audit-event-' + event.type.toLocaleLowerCase()">
+                        <div class="audit-event-header">
+                          <strong>{{ event.type }}</strong>
+                          <time>{{ event.timestamp }}</time>
+                        </div>
+                        <strong class="audit-event-label">{{ event.label }}</strong>
+                        <p>{{ event.content }}</p>
+                      </article>
+                    }
+                  </div>
+                } @else {
+                  <p class="empty-state">No hay eventos auditados para este intent.</p>
+                }
+              </div>
+
+              <div class="detail-section" [class.audit-hidden]="detailTab() !== 'evidence'">
+                <span>Evidencias gráficas</span>
+                @if (intent.visualVerification.viewport; as viewport) {
+                  <small>Viewport: {{ viewport.width }} × {{ viewport.height }}</small>
+                }
+                @if (intent.visualVerification.criteria.length > 0) {
+                  <div class="visual-criteria">
+                    <strong>Criterios visuales</strong>
+                    <ul>
+                      @for (criterion of intent.visualVerification.criteria; track criterion.id) {
+                        <li><b>{{ criterion.application }}</b> · {{ criterion.route }} — {{ criterion.expected }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+                @if (intent.visualVerification.videoRequired && !intent.visualVerification.videoPresent) {
+                  <p class="video-required-warning">Vídeo obligatorio pendiente: la verificación visual está bloqueada.</p>
+                }
+                @if (intent.visualEvidence.length > 0) {
+                  @for (group of evidenceGroups(intent); track group.category) {
+                    <details class="evidence-category">
+                      <summary>
+                        <span>{{ group.category }}</span>
+                        <small>{{ group.evidence.length }} evidencias</small>
+                      </summary>
+                      <div class="detail-evidence">
+                        @for (evidence of group.evidence; track evidence.url) {
+                          <button class="evidence-trigger" type="button" (click)="openEvidence(evidence)">
+                            @if (evidence.mediaType === 'video') { <video [src]="evidence.url" controls preload="metadata"></video> }
+                            @else { <img [src]="evidence.url" [alt]="'Evidencia ' + evidence.label" loading="lazy" /> }
+                            <small>{{ evidence.label }}</small>
+                          </button>
+                        }
+                      </div>
+                    </details>
+                  }
+                } @else {
+                  <p class="empty-state">No hay evidencias para este intent.</p>
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+      }
+    </div>
+  </main>
+</div>
+
+@if (selectedEvidence(); as evidence) {
+  <div class="reader-backdrop evidence-backdrop" role="presentation" (click)="closeEvidence()">
+    <section
+      class="evidence-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="evidence-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="reader-header">
+        <div>
+          <span class="detail-label">Evidencia gráfica</span>
+          <h2 id="evidence-title">{{ evidence.label }}</h2>
+          <small>{{ evidence.category }} · {{ evidenceIndex() + 1 }} de {{ selectedIntent()?.visualEvidence?.length }}</small>
+        </div>
+        <div class="evidence-navigation">
+          <button type="button" [disabled]="evidenceIndex() <= 0" (click)="previousEvidence()">Anterior</button>
+          <button type="button" [disabled]="evidenceIndex() < 0 || evidenceIndex() >= (selectedIntent()?.visualEvidence?.length ?? 0) - 1" (click)="nextEvidence()">Siguiente</button>
+          <button class="reader-close" type="button" aria-label="Cerrar evidencia" (click)="closeEvidence()">×</button>
+        </div>
+      </header>
+      <div class="evidence-dialog-content">
+        @if (evidence.mediaType === 'video') {
+          <video [src]="evidence.url" controls></video>
+        } @else {
+          <img [src]="evidence.url" [alt]="'Evidencia ' + evidence.name" />
+        }
+      </div>
+    </section>
+  </div>
+}
+
+@if (selectedComplexityFunction(); as complexityFunction) {
+  <div class="reader-backdrop" role="presentation" (click)="closeComplexityFunction()">
+    <section class="code-dialog" role="dialog" aria-modal="true" aria-labelledby="code-dialog-title" (click)="$event.stopPropagation()">
+      <header class="reader-header">
+        <div>
+          <span class="detail-label">Código analizado</span>
+          <h2 id="code-dialog-title">{{ complexityFunction.name }}</h2>
+          <small>
+            {{ complexityFunction.file }}:{{ complexityFunction.line }} ·
+            CC {{ complexityFunction.complexity }} · Cognitiva {{ complexityFunction.cognitiveComplexity }} ·
+            {{ complexityFunction.status }}
+          </small>
+          <div class="code-metadata" aria-label="Métricas de la función">
+            <span>{{ complexityFunction.lines }} líneas</span>
+            <span>{{ complexityFunction.parameters }} parámetros</span>
+            <span>{{ complexityFunction.returns }} returns</span>
+            <span>Anidamiento {{ complexityFunction.maxNesting }}</span>
+            <span>{{ complexityFunction.calls }} llamadas</span>
+          </div>
+          @if (complexityFunction.sourceUrl) {
+            <a class="code-source-link" [href]="complexityFunction.sourceUrl">Abrir fichero en VS Code ↗</a>
+          }
+        </div>
+        <button class="reader-close" type="button" aria-label="Cerrar código" (click)="closeComplexityFunction()">×</button>
+      </header>
+      <div class="code-dialog-content" role="region" aria-label="Código fuente">
+        <textarea
+          class="code-textarea"
+          readonly
+          spellcheck="false"
+          aria-label="Código fuente completo"
+          [value]="complexityFunction.code"
+        ></textarea>
+      </div>
+    </section>
+  </div>
+}
+
+@if (selectedDocument(); as document) {
+  <div class="reader-backdrop">
+    <section class="markdown-reader" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+      <header class="reader-header">
+        <div>
+          <span class="detail-label">Documento</span>
+          <h2 id="reader-title">{{ document }}</h2>
+        </div>
+        <button class="reader-close" type="button" (click)="closeDocument()" aria-label="Cerrar lector">
+          ×
+        </button>
+      </header>
+
+      <div class="reader-content">
+        @if (documentLoading()) {
+          <p class="loading-state">Cargando documento…</p>
+        } @else if (documentError()) {
+          <p class="error-state" role="alert">{{ documentError() }}</p>
+        } @else {
+          @for (block of documentBlocks(); track $index) {
+            @switch (block.type) {
+              @case ('heading') {
+                @switch (block.level) {
+                  @case (1) { <h1>{{ block.text }}</h1> }
+                  @case (2) { <h2>{{ block.text }}</h2> }
+                  @case (3) { <h3>{{ block.text }}</h3> }
+                  @default { <h4>{{ block.text }}</h4> }
+                }
+
+              }
+              @case ('paragraph') { <p>{{ block.text }}</p> }
+              @case ('quote') { <blockquote>{{ block.text }}</blockquote> }
+              @case ('list') {
+                <ul>
+                  @for (item of block.items; track $index) {
+                    <li>{{ item }}</li>
+                  }
+                </ul>
+              }
+              @case ('code') {
+                @if (block.language === 'mermaid') {
+                  <app-mermaid-diagram [source]="block.lines.join('\n')" />
+                } @else {
+                  <pre><code class="language-{{ block.language }}">{{ block.lines.join('\n') }}</code></pre>
+                }
+              }
+            }
+          }
+        }
+      </div>
+    </section>
+  </div>
+}
+

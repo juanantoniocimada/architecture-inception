@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI-DLC runtime event",
+  "type": "object",
+  "required": ["event", "intentId", "timestamp"],
+  "properties": {
+    "event": {
+      "type": "string",
+      "enum": [
+        "intent.opened",
+        "phase.entered",
+        "phase.exited",
+        "model.changed",
+        "intent.completed"
+      ]
+    },
+    "intentId": { "type": "string" },
+    "sessionId": { "type": "string" },
+    "phase": { "type": "string" },
+    "fromPhase": { "type": "string" },
+    "toPhase": { "type": "string" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "model": { "type": "string" },
+    "previousModel": { "type": "string" },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "modelDurationMs": { "type": "integer", "minimum": 0 },
+    "toolsDurationMs": { "type": "integer", "minimum": 0 },
+    "humanDurationMs": { "type": "integer", "minimum": 0 },
+    "estimated": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

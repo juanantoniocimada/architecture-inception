@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI-DLC construction backlog",
+  "type": "object",
+  "required": ["version", "phase", "items"],
+  "properties": {
+    "version": { "type": "integer", "const": 1 },
+    "phase": { "const": "CONSTRUCTION" },
+    "items": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["type", "id", "title", "description", "areas", "status", "acceptanceCriteria"],
+            "properties": {
+              "type": { "const": "HU" },
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "areas": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              },
+              "status": { "enum": ["PENDIENTE", "EN CURSO", "BLOQUEADA", "HECHA"] },
+              "acceptanceCriteria": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "dependsOn": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["type", "id", "title", "description", "areas", "status", "stories"],
+            "properties": {
+              "type": { "const": "EPICA" },
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "areas": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              },
+              "status": { "enum": ["PENDIENTE", "EN CURSO", "BLOQUEADA", "HECHA"] },
+              "stories": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/story" }
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "story": {
+      "type": "object",
+      "required": ["type", "id", "title", "description", "areas", "status", "acceptanceCriteria"],
+      "properties": {
+        "type": { "const": "HU" },
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "areas": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "status": { "enum": ["PENDIENTE", "EN CURSO", "BLOQUEADA", "HECHA"] },
+        "acceptanceCriteria": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
