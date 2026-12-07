@@ -14,7 +14,7 @@
     {
       "id": "SPECIFICATION",
       "name": "Especificación",
-      "description": "Convertir la intención en comportamiento comprobable."
+      "description": "Convertir la intención en comportamiento comprobable. Se genera el backlog con épicas y HUs de implementación."
     },
     {
       "id": "DESIGN",

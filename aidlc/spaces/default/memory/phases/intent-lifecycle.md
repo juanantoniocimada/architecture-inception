@@ -4,8 +4,35 @@ Este documento define el ciclo común para todos los intents del espacio
 `default`. La definición de fases está en
 [intent-lifecycle.json](./intent-lifecycle.json).
 
+## Fases
+
+### DISCOVERY (Descubrimiento)
+Confirmar el problema, las personas afectadas y la evidencia disponible.
+
+### INTENT (Intención)
+Validar el qué, el porqué, el alcance y las preguntas pendientes.
+
+### SPECIFICATION (Especificación)
+Convertir la intención en comportamiento comprobable. **En esta fase se genera el backlog** con épicas y HUs de implementación (solo tareas de construcción, no análisis).
+
+### DESIGN (Diseño)
+Decidir la solución técnica sin alterar el objetivo de negocio.
+
+### CONSTRUCTION (Construcción)
+Implementar el cambio y su documentación relacionada. Se ejecutan las tareas del backlog generado en SPECIFICATION.
+
+### TECHNICAL_REVIEW (Revisión técnica)
+Comprobar calidad, compatibilidad y criterios técnicos.
+
+### BUSINESS_VALIDATION (Validación de negocio)
+Comprobar con el área solicitante que se resuelve la necesidad.
+
+### OUTCOME_REVIEW (Revisión de resultados)
+Registrar aprendizaje, métricas y próximos intents.
+
 ## Reglas
 
+- **Backlogs en SPECIFICATION**: El backlog.json se genera en fase SPECIFICATION y contiene SOLO épicas y HUs de implementación (creación de scripts, migración de datos, etc.), nunca análisis o especificación de requisitos. Estos ya están en el intent.md.
 - Todos los intents usan las fases centrales salvo una excepción documentada y
   aprobada.
 - Las fases se ejecutan en el orden definido por `intent-lifecycle.json`.
