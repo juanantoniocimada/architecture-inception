@@ -146,12 +146,6 @@ interface AuditEvent {
 interface IntentsData {
   generatedAt: string;
   intents: IntentTask[];
-  memoryDocuments: MemoryDocument[];
-}
-
-interface MemoryDocument {
-  name: string;
-  content: string;
 }
 
 interface IntentComplexity {
@@ -198,8 +192,7 @@ export class App {
   private readonly http = inject(HttpClient);
 
   protected readonly intents = signal<IntentTask[]>([]);
-  protected readonly memoryDocuments = signal<MemoryDocument[]>([]);
-  protected readonly section = signal<'intents' | 'memory'>('intents');
+  protected readonly section = signal<'intents'>('intents');
   protected readonly loading = signal(true);
   protected readonly loadError = signal('');
   protected readonly search = signal('');
@@ -273,7 +266,6 @@ export class App {
     this.http.get<IntentsData>('/intents.json').subscribe({
       next: (data) => {
         this.intents.set(data.intents);
-        this.memoryDocuments.set(data.memoryDocuments);
         this.generatedAt.set(
           new Date(data.generatedAt).toLocaleString('es-ES', {
             dateStyle: 'short',
@@ -303,17 +295,10 @@ export class App {
     this.selectedArea.set(area);
   }
 
-  protected selectSection(section: 'intents' | 'memory'): void {
+  protected selectSection(section: 'intents'): void {
     this.section.set(section);
     this.detailVisible.set(false);
     this.closeDocument();
-  }
-
-  protected openMemoryDocument(document: MemoryDocument): void {
-    this.selectedDocument.set(document.name);
-    this.documentLoading.set(false);
-    this.documentError.set('');
-    this.documentBlocks.set(this.parseMarkdown(document.content));
   }
 
   protected selectDetailTab(tab: 'summary' | 'backlog' | 'code' | 'audit' | 'evidence'): void {

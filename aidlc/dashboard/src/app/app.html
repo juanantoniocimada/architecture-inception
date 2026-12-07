@@ -19,11 +19,10 @@
         <span class="nav-icon" aria-hidden="true">⌁</span>
         Espacios
       </span>
-      <a class="nav-item" href="#memory" [class.active]="section() === 'memory'" (click)="selectSection('memory')">
+      <span class="nav-item disabled">
         <span class="nav-icon" aria-hidden="true">◫</span>
         Memoria
-        <span class="nav-count">{{ memoryDocuments().length }}</span>
-      </a>
+      </span>
     </nav>
 
     <div class="sidebar-note">
@@ -59,49 +58,6 @@
     </header>
 
     <div class="content">
-      @if (section() === 'memory') {
-      <section class="page-heading" id="memory">
-        <div>
-          <p class="eyebrow">Documentación compartida</p>
-          <h1>Memoria</h1>
-          <p>Documentos comunes del espacio, independientes de los intents.</p>
-        </div>
-        <div class="source-info">
-          <span>Origen</span>
-          <strong>spaces/default/memory</strong>
-        </div>
-      </section>
-
-      <section class="workspace">
-        <div class="panel-heading">
-          <div>
-            <h2>Documentos de memoria</h2>
-            <p>Archivos Markdown de la carpeta principal de memoria.</p>
-          </div>
-          <span class="updated">Generado {{ generatedAt() || '—' }}</span>
-        </div>
-        @if (loadError()) {
-          <div class="error-state" role="alert">{{ loadError() }}</div>
-        } @else if (loading()) {
-          <div class="loading-state">Leyendo documentos…</div>
-        } @else {
-          <div class="detail-section memory-documents">
-            <ul>
-              @for (document of memoryDocuments(); track document.name) {
-                <li>
-                  <button type="button" (click)="openMemoryDocument(document)">
-                    {{ document.name }} <span class="document-arrow" aria-hidden="true">→</span>
-                  </button>
-                </li>
-              } @empty {
-                <li class="empty-state">No hay documentos de memoria.</li>
-              }
-            </ul>
-          </div>
-        }
-      </section>
-      }
-
       @if (section() === 'intents' && !detailVisible()) {
       <section class="page-heading">
         <div>
