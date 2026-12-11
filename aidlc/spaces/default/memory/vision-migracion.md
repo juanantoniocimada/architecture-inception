@@ -114,7 +114,7 @@ Las carpetas están al mismo nivel que `architecture-inception/` en el workspace
 | Carpeta | Papel en la migración |
 | --- | --- |
 | `ideal-casa-source/` | Código antiguo de PrestaShop e Ideal Casa; fuente para identificar la funcionalidad inmobiliaria relevante. |
-| `ideal-casa-database-source/` | Volcado SQL de la base de datos MySQL antigua; fuente para identificar los datos que convenga migrar. |
+| `ideal-casa-database-source/` | Volcado SQL de la base de datos MariaDB antigua; fuente para identificar los datos que convenga migrar. |
 | `ideal-casa-database/` | Base SQLite local para el nuevo sistema, con Datasette para exploración. El destino de producción está pendiente de decisión. |
 | `ideal-casa-backend/` | Nuevo backend NestJS, destinado a consumir la nueva base y reproducir las funciones inmobiliarias que se acuerden. |
 | `ideal-casa-frontend/` | Nueva interfaz Angular, prevista como una experiencia moderna e intuitiva. |
@@ -122,6 +122,11 @@ Las carpetas están al mismo nivel que `architecture-inception/` en el workspace
 
 La existencia de estas carpetas no significa que la migración, la carga de
 datos ni la integración entre componentes estén completadas.
+
+Para el detalle de las tablas candidatas, las relaciones de anuncios y fotos,
+las limitaciones de la copia legacy y las cautelas de datos, consulta el
+[inventario de la fuente legacy](./fuente-legacy-datos.md). Ese inventario es
+observacional y no fija el mapeo destino.
 
 ## Forma de trabajo: AI-DLC y Copilot
 
@@ -166,3 +171,65 @@ eventos de runtime.
 Para cada intent, distinguir las decisiones confirmadas del comportamiento
 observado y de las cuestiones pendientes. Consultar el código y los datos
 antiguos cuando sea relevante; no inventar requisitos ni métricas.
+
+## Inventario observado del ecosistema (2026-12-07)
+
+Este inventario describe lo presente en el workspace local
+`/Users/juanantonioduranramirez/Documents/ideal-casa/`. No confirma que los
+componentes estén desplegados, conectados entre sí ni sincronizados con
+Hostinger.
+
+### Componentes observados
+
+- `ideal-casa-source/`: copia local de código antiguo de PrestaShop en PHP con
+  administración, clases, configuración, recursos e imágenes. En esta copia
+  faltan los directorios raíz `modules/`, `controllers/`, `override/` y
+  `themes/`; por eso no basta para reconstruir todo el comportamiento
+  personalizado. No se ha determinado qué funciones deben migrarse.
+- `ideal-casa-database-source/chicoind_ideal.sql`: volcado MariaDB/MySQL de la
+  tienda antigua. El volcado declara 259 tablas `CREATE TABLE`, con nombres
+  `ps_*` de PrestaShop. El catálogo contiene anuncios inmobiliarios dentro del
+  modelo genérico de producto; las categorías, características y fotos se
+  relacionan mediante tablas separadas. Puede contener datos personales o de
+  negocio; no copiar registros sensibles a esta memoria ni al dashboard. El
+  detalle y los límites están en `fuente-legacy-datos.md`.
+- `ideal-casa-database/`: base local SQLite y Datasette. El esquema actual solo
+  define `properties(id, title, description, created_at)`; la tabla está vacía
+  en la copia examinada. Datasette se inicia localmente en
+  `127.0.0.1:8001` y el README lo describe como interfaz de consultas de
+  lectura. Esto no demuestra una migración del volcado antiguo.
+- `ideal-casa-backend/`: proyecto NestJS. El código examinado sigue siendo el
+  starter: `GET /` responde `Hello World!`; no se observó driver, módulo de
+  persistencia ni conexión a la base de datos en `package.json` o `src/`.
+- `ideal-casa-frontend/`: proyecto Angular. La aplicación visible contiene un
+  encabezado «ideal casa» y un `router-outlet`; las rutas están vacías. No se
+  observó integración con el backend en los archivos examinados.
+- `architecture-inception/`: flujo AI-DLC, memoria del proyecto y dashboard
+  de consulta de intents. La carpeta de intents del espacio default no contiene
+  intents de negocio actualmente. El dashboard documentado presenta archivos;
+  no ejecuta el ciclo ni modifica estados automáticamente.
+
+### Estado de integración y despliegue
+
+- No se encontraron archivos `Dockerfile` ni manifiestos Compose en este
+  workspace al inventariar los componentes (excluyendo dependencias, entornos
+  virtuales y metadatos Git). La configuración que pudiera existir en
+  Hostinger no está representada aquí y queda por verificar.
+- La visión futura sigue siendo una aplicación Angular → NestJS → base de
+  datos, pero el código presente no acredita esa conexión ni una base de
+  producción. El README de la base la define como herramienta local; la
+  tecnología de producción continúa pendiente.
+- El workspace también contiene `dist/`, caches, dependencias instaladas,
+  entornos virtuales, repositorios Git anidados y una copia grande del sistema
+  antiguo. Son artefactos/copias locales observados, no evidencia de despliegue
+  ni de migración completada.
+
+### Separación entre hechos y decisiones
+
+Los puntos anteriores son observaciones de los archivos locales, no requisitos
+confirmados ni decisiones nuevas. Siguen pendientes la selección de datos y
+funciones inmobiliarias, el modelo de datos definitivo, las relaciones e
+identificadores, el almacenamiento de fotos, la base de producción, la
+arquitectura de despliegue y la configuración real de Hostinger. Antes de
+planificar una migración o conectar servicios, verificar las copias fuente y
+confirmar esos puntos en el intent correspondiente.

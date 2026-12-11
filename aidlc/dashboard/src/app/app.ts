@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { MermaidDiagram } from './mermaid-diagram';
 
 interface IntentTask {
@@ -8,18 +8,62 @@ interface IntentTask {
   title: string;
   description: string;
   status: string;
+  engineState: IntentEngineState | null;
+  phaseGates: PhaseGate[];
+  phaseStateSource: 'ENGINE' | 'AUDIT';
+  phaseStateWarning: string | null;
+  traceability: TraceabilityLink[];
+  traceabilityVerifiedCount: number;
+  pendingApprovals: Array<{ id: string; action: string; target: string; actor: string; timestamp: string }>;
+  decisions: IntentDecision[];
+  pendingUserDecisionCount: number;
   areas: string[];
   documents: string[];
   chatAvailable: boolean;
+  conversation: AuditEvent[];
   phases: IntentPhase[];
   phaseTransactions: PhaseTransaction[];
   timing: IntentTiming | null;
   complexity: IntentComplexity;
+  sqlReview: SqlReview;
   details: IntentDetails;
+  documentEvidence: DocumentEvidence[];
   visualEvidence: VisualEvidence[];
   visualVerification: VisualVerification;
   technicalReview: TechnicalReview;
   backlog: Backlog | null;
+  risks: IntentRisk[];
+}
+
+interface IntentEngineState {
+  phase: string;
+  status: string;
+  sequence: number;
+  updatedAt: string;
+}
+
+interface PhaseGate {
+  id: string;
+  description: string;
+  status: 'PENDING' | 'PASS' | 'BLOCKED';
+  evidence: string;
+}
+
+interface TraceabilityLink {
+  criterion: string;
+  backlogItemIds: string[];
+  codeFiles?: string[];
+  evidenceFiles: string[];
+  verification?: 'PENDING' | 'PASS' | 'BLOCKED';
+}
+
+interface IntentDecision {
+  id: string;
+  question: string;
+  requiresUser: boolean;
+  status: 'OPEN' | 'RESOLVED';
+  resolution?: string;
+  source: string;
 }
 
 interface IntentPhase {
@@ -53,9 +97,17 @@ interface VisualEvidence {
   url: string;
 }
 
-interface EvidenceGroup {
-  category: string;
-  evidence: VisualEvidence[];
+interface DocumentEvidence {
+  name: string;
+  label: string;
+  url: string;
+}
+
+interface PhaseTimeSegment {
+  phase: string;
+  durationMs: number;
+  percent: number;
+  color: string;
 }
 
 interface VisualVerification {
@@ -79,9 +131,29 @@ interface TechnicalReview {
   issues: string[];
 }
 
+interface SqlReview {
+  status: 'ANALIZADO' | 'NO_DISPONIBLE';
+  files: string[];
+  findings: Array<{ rule: string; file: string; line: number; message: string; absurd: boolean }>;
+}
+
+interface IntentRisk {
+  id: string;
+  title: string;
+  description: string;
+  likelihood: 'BAJA' | 'MEDIA' | 'ALTA' | 'NO_EVALUADO';
+  impact: 'BAJO' | 'MEDIO' | 'ALTO' | 'NO_EVALUADO';
+  status: 'ABIERTO' | 'MITIGADO' | 'ACEPTADO' | 'CERRADO';
+  mitigation: string;
+  source: string;
+  reportFile?: string | null;
+  reportUrl?: string | null;
+  reportGenerated?: boolean;
+}
+
 interface Backlog {
   version: number;
-  phase: 'CONSTRUCTION';
+  phase: 'SPECIFICATION' | 'CONSTRUCTION';
   items: BacklogItem[];
 }
 
@@ -113,6 +185,7 @@ interface IntentTiming {
   endedAt: string | null;
   totalDurationMs: number | null;
   estimated: boolean;
+  basis?: string;
   models: string[];
   modelChanges: ModelChange[];
   phases: PhaseTiming[];
@@ -137,7 +210,7 @@ interface PhaseTiming {
 }
 
 interface AuditEvent {
-  type: 'Mensaje' | 'Respuesta' | 'Transición' | 'Verificación';
+  type: 'Mensaje' | 'Respuesta' | 'Transición' | 'Verificación' | 'Hallazgo';
   label: string;
   timestamp: string;
   content: string;
@@ -179,6 +252,7 @@ type MarkdownBlock =
   | { type: 'heading'; level: number; text: string }
   | { type: 'paragraph'; text: string }
   | { type: 'list'; items: string[] }
+  | { type: 'table'; headers: string[]; rows: string[][] }
   | { type: 'quote'; text: string }
   | { type: 'code'; language: string; lines: string[] };
 
@@ -188,8 +262,11 @@ type MarkdownBlock =
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
+export class App implements OnDestroy {
   private readonly http = inject(HttpClient);
+  private readonly refreshTimer: ReturnType<typeof setInterval>;
+  private refreshInFlight = false;
+  private sourceGeneratedAt = '';
 
   protected readonly intents = signal<IntentTask[]>([]);
   protected readonly section = signal<'intents'>('intents');
@@ -198,7 +275,7 @@ export class App {
   protected readonly search = signal('');
   protected readonly selectedArea = signal('Todas');
   protected readonly selectedIntent = signal<IntentTask | null>(null);
-  protected readonly detailTab = signal<'summary' | 'backlog' | 'code' | 'audit' | 'evidence'>('summary');
+  protected readonly detailTab = signal<'summary' | 'backlog' | 'risks' | 'code' | 'audit' | 'evidence'>('summary');
   protected readonly detailVisible = signal(false);
   protected readonly generatedAt = signal('');
   protected readonly selectedDocument = signal('');
@@ -210,8 +287,23 @@ export class App {
   protected readonly activePhaseIndex = signal(0);
   protected readonly phaseTransactions = signal<PhaseTransaction[]>([]);
   protected readonly auditEvents = signal<AuditEvent[]>([]);
+  protected readonly auditContent = signal('');
+  protected readonly auditFilter = signal<'Todos' | AuditEvent['type']>('Todos');
   protected readonly chatLoading = signal(false);
   protected readonly chatError = signal('');
+  protected readonly auditTypes = computed(() => {
+    const events = this.auditEvents().length
+      ? this.auditEvents()
+      : this.selectedIntent()?.conversation ?? [];
+    return [...new Set(events.map((event) => event.type))];
+  });
+  protected readonly filteredAuditEvents = computed(() => {
+    const events = this.auditEvents().length
+      ? this.auditEvents()
+      : this.selectedIntent()?.conversation ?? [];
+    const filter = this.auditFilter();
+    return filter === 'Todos' ? events : events.filter((event) => event.type === filter);
+  });
   protected formatDuration(durationMs: number | null): string {
     if (durationMs === null) return 'No disponible';
     const totalMinutes = Math.floor(durationMs / 60000);
@@ -222,22 +314,95 @@ export class App {
     return hours > 0 ? `${hours}h ${minutes}min` : `${minutes}min ${seconds}s`;
   }
 
-  protected codeOutcome(intent: IntentTask): 'OK' | 'KO' {
-    return intent.complexity.status === 'OK' ? 'OK' : 'KO';
+  protected formatPercent(value: number): string {
+    return Math.round(value).toString() + '%';
   }
 
-  protected evidenceGroups(intent: IntentTask): EvidenceGroup[] {
-    const groups = new Map<string, VisualEvidence[]>();
-    for (const evidence of intent.visualEvidence) {
-      const current = groups.get(evidence.category) ?? [];
-      current.push(evidence);
-      groups.set(evidence.category, current);
-    }
-    return [...groups.entries()].map(([category, evidence]) => ({ category, evidence }));
+  protected codeOutcome(intent: IntentTask): 'OK' | 'KO' | 'PENDIENTE' {
+    if (intent.complexity.status === 'NO_DISPONIBLE') return 'PENDIENTE';
+    return intent.complexity.status === 'OK' ? 'OK' : 'KO';
   }
 
   protected phaseTiming(intent: IntentTask, phaseId: string): PhaseTiming | undefined {
     return intent.timing?.phases.find((phase) => phase.phase === phaseId);
+  }
+
+  protected phaseName(intent: IntentTask, phaseId: string): string {
+    return intent.phases.find((phase) => phase.id === phaseId)?.name ?? phaseId;
+  }
+
+  protected renderIntentMarkdown(markdown: string): string {
+    const inline = (value: string): string => value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    const blocks: string[] = [];
+    const paragraphs: string[] = [];
+    const listItems: string[] = [];
+    const flushParagraph = (): void => {
+      if (paragraphs.length) blocks.push(`<p>${paragraphs.map(inline).join('<br>')}</p>`);
+      paragraphs.length = 0;
+    };
+    const flushList = (): void => {
+      if (listItems.length) blocks.push(`<ul>${listItems.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`);
+      listItems.length = 0;
+    };
+
+    for (const line of markdown.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushParagraph();
+        flushList();
+      } else if (/^[-*]\s+/.test(trimmed)) {
+        flushParagraph();
+        listItems.push(trimmed.replace(/^[-*]\s+/, ''));
+      } else {
+        flushList();
+        paragraphs.push(trimmed);
+      }
+    }
+    flushParagraph();
+    flushList();
+    return blocks.join('');
+  }
+
+  protected phaseTimeSegments(intent: IntentTask): PhaseTimeSegment[] {
+    const palette = ['#2563eb', '#8b5cf6', '#14b8a6', '#f59e0b', '#ef4444', '#06b6d4', '#84cc16', '#ec4899'];
+    const phases = intent.timing?.phases.filter((phase) => (phase.durationMs ?? 0) > 0) ?? [];
+    const total = phases.reduce((sum, phase) => sum + (phase.durationMs ?? 0), 0);
+    if (!total) return [];
+    return phases.map((phase) => ({
+      phase: this.phaseName(intent, phase.phase),
+      durationMs: phase.durationMs ?? 0,
+      percent: ((phase.durationMs ?? 0) / total) * 100,
+      color: palette[Math.max(0, intent.phases.findIndex((item) => item.id === phase.phase)) % palette.length],
+    }));
+  }
+
+  protected phaseTimeGradient(intent: IntentTask): string {
+    let position = 0;
+    const stops = this.phaseTimeSegments(intent).map((segment) => {
+      const start = position;
+      position += segment.percent;
+      return `${segment.color} ${start}% ${position}%`;
+    });
+    return `conic-gradient(${stops.join(', ')})`;
+  }
+
+  protected setAuditFilter(value: string): void {
+    if (value === 'Todos' || this.auditTypes().includes(value as AuditEvent['type'])) {
+      this.auditFilter.set(value as 'Todos' | AuditEvent['type']);
+    }
+  }
+
+  protected auditTypeCount(type: AuditEvent['type']): number {
+    const events = this.auditEvents().length
+      ? this.auditEvents()
+      : this.selectedIntent()?.conversation ?? [];
+    return events.filter((event) => event.type === type).length;
   }
 
   protected readonly areas = computed(() =>
@@ -263,28 +428,62 @@ export class App {
   );
 
   constructor() {
-    this.http.get<IntentsData>('/intents.json').subscribe({
+    this.refreshTimer = setInterval(() => this.refreshIntents(false), 5000);
+    this.refreshIntents(true);
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.refreshTimer);
+  }
+
+  private refreshIntents(initial: boolean): void {
+    if (this.refreshInFlight) return;
+    this.refreshInFlight = true;
+    const previousGeneratedAt = this.sourceGeneratedAt;
+    this.http.get<IntentsData>(`/intents.json?refresh=${Date.now()}`).subscribe({
       next: (data) => {
         this.intents.set(data.intents);
+        this.sourceGeneratedAt = data.generatedAt;
         this.generatedAt.set(
           new Date(data.generatedAt).toLocaleString('es-ES', {
             dateStyle: 'short',
             timeStyle: 'short',
           }),
         );
-        const firstIntent = data.intents[0] ?? null;
-        if (firstIntent) {
-          this.selectIntent(firstIntent);
+        const selectedSlug = this.selectedIntent()?.slug;
+        const refreshedSelection = selectedSlug
+          ? data.intents.find((intent) => intent.slug === selectedSlug) ?? null
+          : null;
+
+        if (refreshedSelection) {
+          this.selectedIntent.set(refreshedSelection);
+          const transactions = this.readPhaseTransactions(refreshedSelection);
+          this.phaseTransactions.set(transactions);
+          this.activePhaseIndex.set(this.phaseIndexForTransactions(refreshedSelection, transactions));
+          if (previousGeneratedAt && data.generatedAt !== previousGeneratedAt) {
+            if (this.detailTab() === 'audit') this.loadAudit(refreshedSelection);
+            if (this.selectedDocument()) this.openDocument(refreshedSelection, this.selectedDocument());
+          }
+        } else if (selectedSlug) {
+          this.selectedIntent.set(null);
+          this.detailVisible.set(false);
+          this.closeDocument();
+        } else if (initial && data.intents[0]) {
+          this.selectIntent(data.intents[0]);
         }
         this.loading.set(false);
+        this.loadError.set('');
+        this.refreshInFlight = false;
       },
       error: (error: unknown) => {
-        console.error('No se pudieron cargar los intents', error);
-        this.loadError.set('No se pudieron cargar los intents generados.');
-        this.loading.set(false);
+        if (initial) {
+          console.error('No se pudieron cargar los intents', error);
+          this.loadError.set('No se pudieron cargar los intents generados.');
+          this.loading.set(false);
+        }
+        this.refreshInFlight = false;
       },
     });
-
   }
 
   protected updateSearch(value: string): void {
@@ -301,7 +500,7 @@ export class App {
     this.closeDocument();
   }
 
-  protected selectDetailTab(tab: 'summary' | 'backlog' | 'code' | 'audit' | 'evidence'): void {
+  protected selectDetailTab(tab: 'summary' | 'backlog' | 'risks' | 'code' | 'audit' | 'evidence'): void {
     this.detailTab.set(tab);
   }
 
@@ -311,6 +510,7 @@ export class App {
     this.selectedDocument.set('');
     this.selectedEvidence.set(null);
     this.selectedComplexityFunction.set(null);
+    this.auditFilter.set('Todos');
     this.documentBlocks.set([]);
     this.documentError.set('');
     this.activePhaseIndex.set(0);
@@ -318,23 +518,43 @@ export class App {
     this.phaseTransactions.set(transactions);
     this.activePhaseIndex.set(this.phaseIndexForTransactions(intent, transactions));
     this.auditEvents.set([]);
+    this.auditContent.set('');
+    this.loadAudit(intent);
+  }
+
+  private loadAudit(intent: IntentTask): void {
     this.chatError.set('');
     this.chatLoading.set(intent.chatAvailable);
-    if (intent.chatAvailable) {
-      this.http
-        .get(`/intents/${encodeURIComponent(intent.slug)}/audit.md`, { responseType: 'text' })
-        .subscribe({
-          next: (content) => {
-            this.auditEvents.set(this.parseAudit(content));
-            this.chatLoading.set(false);
-          },
-          error: (error: unknown) => {
-            console.error('No se pudo cargar el audit del intent', error);
-            this.chatError.set('No se pudo cargar la conversación de este intent.');
-            this.chatLoading.set(false);
-          },
-        });
+    // Runtime messages are already part of the intent manifest. Show them
+    // immediately so Audit remains a usable chat if the Markdown file fails.
+    this.auditEvents.set(intent.conversation);
+    if (!intent.chatAvailable) {
+      this.chatLoading.set(false);
+      return;
     }
+    this.http
+      .get(`/intents/${encodeURIComponent(intent.slug)}/audit.md?refresh=${Date.now()}`, {
+        responseType: 'text',
+      })
+      .subscribe({
+        next: (content) => {
+          this.auditContent.set(content);
+          // Runtime conversation events are authoritative when present. audit.md
+          // also contains phase transitions, so do not parse those into the chat.
+          const conversation = intent.conversation.length > 0
+            ? intent.conversation
+            : this.parseAudit(content).filter((event) => event.type === 'Mensaje' || event.type === 'Respuesta');
+          this.auditEvents.set([...conversation].sort(
+            (left, right) => this.auditTimestamp(left.timestamp) - this.auditTimestamp(right.timestamp),
+          ));
+          this.chatLoading.set(false);
+        },
+        error: (error: unknown) => {
+          console.error('No se pudo cargar el audit del intent', error);
+          this.chatError.set('No se pudo cargar audit.md. Se muestran los mensajes disponibles del intent.');
+          this.chatLoading.set(false);
+        },
+      });
   }
 
   protected openIntent(intent: IntentTask): void {
@@ -411,7 +631,7 @@ export class App {
       const dateHeading = line.match(
         /^###\s+(\d{4}-\d{2}-\d{2})(?:\s+[-·—]?\s*(\d{2}:\d{2}))?$/,
       );
-      const eventHeading = line.match(/^####\s+(.+)$/);
+      const eventHeading = line.match(/^#{3,4}\s+(.+)$/);
 
       if (dateHeading) {
         flush();
@@ -424,17 +644,28 @@ export class App {
       if (eventHeading) {
         flush();
         const heading = eventHeading[1];
-        const type = heading.startsWith('Mensaje')
-          ? 'Mensaje'
-          : heading.startsWith('Transición')
+        const conversationHeading = heading.match(/^Mensaje\s+—\s+(user|assistant)\s+—\s+(.+)$/i);
+        const type: AuditEvent['type'] = conversationHeading
+          ? conversationHeading[1].toLocaleLowerCase() === 'user' ? 'Mensaje' : 'Respuesta'
+          : heading.startsWith('Mensaje')
+            ? 'Mensaje'
+            : heading.startsWith('Transición')
             ? 'Transición'
-            : heading.startsWith('Verificación') || heading.startsWith('Resultado')
+            : heading.startsWith('Hallazgo')
+              ? 'Hallazgo'
+            : heading.startsWith('Verificación') || heading.startsWith('Resultado') || heading.startsWith('Evidencia')
               ? 'Verificación'
-              : 'Respuesta';
+            : heading.startsWith('Decisión') || heading.startsWith('Preguntas') || heading.startsWith('Limitación')
+                ? 'Hallazgo'
+                : heading.startsWith('Respuesta')
+                  ? 'Respuesta'
+                  : 'Hallazgo';
         current = {
           type,
-          label: heading,
-          timestamp: currentDate ? `${currentDate} · hora no registrada` : 'Fecha no registrada',
+          label: conversationHeading
+            ? conversationHeading[1].toLocaleLowerCase() === 'user' ? 'Usuario' : 'Asistente'
+            : heading,
+          timestamp: conversationHeading?.[2] ?? (currentDate ? `${currentDate} · hora no registrada` : 'Fecha no registrada'),
         };
         continue;
       }
@@ -450,7 +681,12 @@ export class App {
     }
 
     flush();
-    return events.sort((left, right) => right.timestamp.localeCompare(left.timestamp));
+    return events.sort((left, right) => this.auditTimestamp(right.timestamp) - this.auditTimestamp(left.timestamp));
+  }
+
+  private auditTimestamp(timestamp: string): number {
+    const parsed = Date.parse(timestamp.replace(' · hora no registrada', ''));
+    return Number.isFinite(parsed) ? parsed : 0;
   }
 
   protected openDocument(intent: IntentTask, document: string): void {
@@ -465,7 +701,25 @@ export class App {
       })
       .subscribe({
         next: (content) => {
-          this.documentBlocks.set(this.parseMarkdown(content));
+          const extension = document.split('.').at(-1)?.toLocaleLowerCase();
+          if (extension === 'json' || extension === 'jsonl') {
+            const formatted = content
+              .split(/\r?\n/)
+              .filter((line) => line.trim())
+              .map((line) => {
+                try {
+                  return JSON.stringify(JSON.parse(line), null, 2);
+                } catch {
+                  return line;
+                }
+              })
+              .join('\n');
+            this.documentBlocks.set([{ type: 'code', language: 'json', lines: formatted.split('\n') }]);
+          } else if (extension === 'md') {
+            this.documentBlocks.set(this.parseMarkdown(content));
+          } else {
+            this.documentBlocks.set([{ type: 'code', language: 'text', lines: content.split(/\r?\n/) }]);
+          }
           this.documentLoading.set(false);
         },
         error: (error: unknown) => {
@@ -554,6 +808,19 @@ export class App {
         }
         blocks.push({ type: 'code', language, lines: code });
         index++;
+        continue;
+      }
+
+      if (line.includes('|') && index + 1 < lines.length && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[index + 1])) {
+        const cells = (value: string): string[] => value.trim().replace(/^\||\|$/g, '').split('|').map((cell) => this.cleanInline(cell));
+        const headers = cells(line);
+        index += 2;
+        const rows: string[][] = [];
+        while (index < lines.length && lines[index].includes('|') && lines[index].trim()) {
+          rows.push(cells(lines[index]));
+          index++;
+        }
+        blocks.push({ type: 'table', headers, rows });
         continue;
       }
 

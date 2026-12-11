@@ -3,43 +3,43 @@
   "phases": [
     {
       "id": "DISCOVERY",
-      "name": "Descubrimiento",
-      "description": "Confirmar el problema, las personas afectadas y la evidencia disponible."
+      "name": "Discovery",
+      "description": "Confirm the problem, affected people, and available evidence."
     },
     {
       "id": "INTENT",
-      "name": "Intención",
-      "description": "Validar el qué, el porqué, el alcance y las preguntas pendientes."
+      "name": "Intent",
+      "description": "Validate what, why, scope, and open questions."
     },
     {
       "id": "SPECIFICATION",
-      "name": "Especificación",
-      "description": "Convertir la intención en comportamiento comprobable. Se genera el backlog con épicas y HUs de implementación."
+      "name": "Specification",
+      "description": "Turn the intent into verifiable behavior and create the implementation backlog."
     },
     {
       "id": "DESIGN",
-      "name": "Diseño",
-      "description": "Decidir la solución técnica sin alterar el objetivo de negocio."
+      "name": "Design",
+      "description": "Choose the technical solution without changing the business objective."
     },
     {
       "id": "CONSTRUCTION",
-      "name": "Construcción",
-      "description": "Implementar el cambio y su documentación relacionada."
+      "name": "Construction",
+      "description": "Implement the change and its related documentation."
     },
     {
       "id": "TECHNICAL_REVIEW",
-      "name": "Revisión técnica",
-      "description": "Comprobar calidad, compatibilidad y criterios técnicos."
+      "name": "Technical Review",
+      "description": "Check quality, compatibility, and technical criteria."
     },
     {
       "id": "BUSINESS_VALIDATION",
-      "name": "Validación de negocio",
-      "description": "Comprobar con el área solicitante que se resuelve la necesidad."
+      "name": "Business Validation",
+      "description": "Confirm with the requesting team that the need has been met."
     },
     {
       "id": "OUTCOME_REVIEW",
-      "name": "Revisión de resultados",
-      "description": "Registrar aprendizaje, métricas y próximos intents."
+      "name": "Outcome Review",
+      "description": "Record lessons, metrics, and follow-up intents."
     }
   ]
 }

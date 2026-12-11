@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI-DLC intent risk register",
+  "type": "object",
+  "required": [
+    "version",
+    "risks"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "likelihood",
+          "impact",
+          "status",
+          "mitigation",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^RISK-[0-9]{3,}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "likelihood": {
+            "enum": [
+              "BAJA",
+              "MEDIA",
+              "ALTA",
+              "NO_EVALUADO"
+            ]
+          },
+          "impact": {
+            "enum": [
+              "BAJO",
+              "MEDIO",
+              "ALTO",
+              "NO_EVALUADO"
+            ]
+          },
+          "status": {
+            "enum": [
+              "ABIERTO",
+              "MITIGADO",
+              "ACEPTADO",
+              "CERRADO"
+            ]
+          },
+          "mitigation": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "reportFile": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

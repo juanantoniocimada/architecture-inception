@@ -5,7 +5,7 @@
   "required": ["version", "phase", "items"],
   "properties": {
     "version": { "type": "integer", "const": 1 },
-    "phase": { "const": "CONSTRUCTION" },
+    "phase": { "enum": ["SPECIFICATION", "CONSTRUCTION"] },
     "items": {
       "type": "array",
       "items": {

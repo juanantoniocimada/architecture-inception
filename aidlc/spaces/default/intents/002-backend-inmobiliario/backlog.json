@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "phase": "CONSTRUCTION",
+  "items": [
+    {
+      "type": "EPICA",
+      "id": "EP-001",
+      "title": "Consultar y buscar inmuebles desde la web",
+      "description": "Construir la API pública versionada para secciones del inicio, categorías, listados, búsqueda, filtros, paginación y fichas inmobiliarias sobre SQLite.",
+      "areas": [
+        "Backend NestJS",
+        "Base de datos",
+        "API"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-001",
+          "title": "Configurar la API y su acceso a SQLite",
+          "description": "Preparar módulos NestJS, configuración por entorno y repositorios para leer la base inmobiliaria existente sin acoplar la lógica de negocio a SQL en los controladores.",
+          "areas": [
+            "Backend NestJS",
+            "Persistencia"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "La API usa rutas versionadas bajo /api/v1 y configura la ruta SQLite mediante entorno, sin fijarla en código.",
+            "Los controladores delegan en servicios y repositorios; los DTOs validan entradas y limitan paginación y ordenación a valores admitidos.",
+            "No se altera la base ni sus datos antes de aprobar el diseño técnico completo; la persistencia solo incorpora los cambios aprobados de superficies y secciones del inicio."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-002",
+          "title": "Consultar listados, categorías y fichas con sus relaciones",
+          "description": "Ofrecer datos públicos de inmuebles activos y consultar fichas por ID nuevo, incluyendo categorías, características, imágenes y textos originales relacionados.",
+          "areas": [
+            "API pública",
+            "Persistencia"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-001"
+          ],
+          "acceptanceCriteria": [
+            "GET de categorías, listados y detalle devuelve respuestas documentadas con paginación donde corresponda.",
+            "Los listados públicos incluyen solo inmuebles activos por defecto; el detalle incluye todos los campos disponibles, textos originales, superficies aprobadas, categorías, características e imágenes ordenadas con portada.",
+            "Los IDs nuevos identifican las rutas de detalle; las referencias y URLs antiguas se resuelven mediante sus mapeos o slugs verificados, sin asumir que IDs de origen y destino coinciden."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-003",
+          "title": "Buscar, filtrar y paginar inmuebles",
+          "description": "Implementar filtros combinables basados en valores realmente disponibles, incluyendo referencia/texto, tipo, localidad, operación, precio, superficies aprobadas, dormitorios, baños, ascensor y otras características estructuradas.",
+          "areas": [
+            "API pública",
+            "Filtros",
+            "Validación"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-001",
+            "HU-002"
+          ],
+          "acceptanceCriteria": [
+            "Cada filtro soportado tiene una regla documentada de origen, normalización, cobertura y tratamiento de valores desconocidos.",
+            "El precio cero se conserva como valor literal; una característica ausente no se interpreta como No.",
+            "Los filtros se pueden combinar, se validan en DTOs y se aplican con paginación y orden permitido sin aceptar nombres de columnas ni SQL arbitrarios.",
+            "Las superficies construida y de parcela se filtran por separado y solo cuando el origen identifica explícitamente el tipo de medida."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-004",
+          "title": "Mostrar secciones publicadas en el inicio",
+          "description": "Devolver secciones de inicio administrables y los inmuebles activos que cumplan sus criterios, permitiendo filtros de consulta compatibles.",
+          "areas": [
+            "API pública",
+            "Secciones de inicio"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-001",
+            "HU-003"
+          ],
+          "acceptanceCriteria": [
+            "GET de inicio devuelve las secciones publicadas en su orden configurado junto con sus inmuebles y paginación acordada.",
+            "Los criterios de cada sección solo aceptan filtros permitidos, como tipo y localidad; nunca ejecutan SQL almacenado.",
+            "Los filtros adicionales de consulta se combinan con los criterios de sección sin sustituirlos."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "EP-002",
+      "title": "Administrar inmuebles, imágenes y secciones mediante endpoints",
+      "description": "Permitir que una herramienta administrativa futura gestione los inmuebles y las secciones sin construir interfaz visual ni añadir borrado de inmuebles.",
+      "areas": [
+        "Backend NestJS",
+        "Administración",
+        "Archivos"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-005",
+          "title": "Crear y modificar inmuebles y sus relaciones",
+          "description": "Implementar endpoints administrativos para altas y modificaciones de los campos del inmueble y sus relaciones con categorías y características.",
+          "areas": [
+            "API administrativa",
+            "Persistencia"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-001",
+            "HU-002"
+          ],
+          "acceptanceCriteria": [
+            "Los endpoints permiten crear y modificar los campos inmobiliarios disponibles y las relaciones de categorías y características.",
+            "Las modificaciones validan referencias relacionadas y se aplican de forma transaccional para no dejar relaciones parciales.",
+            "No existe endpoint de borrado de inmuebles en este alcance; la API administrativa puede consultar inmuebles activos e inactivos."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-006",
+          "title": "Subir y organizar imágenes de inmuebles",
+          "description": "Gestionar imágenes actuales y nuevas: asociar, ordenar, cambiar portada y borrar. Guardar las nuevas en un volumen Docker con nombre de Dokploy y SQLite con rutas relativas; al borrar actuales, quitar solo la relación en la base nueva y conservar el archivo fuente.",
+          "areas": [
+            "API administrativa",
+            "Archivos",
+            "Dokploy"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-001",
+            "HU-005"
+          ],
+          "acceptanceCriteria": [
+            "La ruta de montaje del volumen se configura por entorno y los archivos sobreviven a reinicios y nuevos despliegues del contenedor.",
+            "La API permite asociar imágenes actuales, subir nuevas, cambiar orden y portada, borrar la relación de cualquier imagen y devolver una URL accesible desde el frontend.",
+            "Al borrar imágenes actuales no se modifica la base ni se elimina el archivo de origen; al borrar imágenes nuevas se elimina el archivo del volumen.",
+            "SQLite guarda una ruta relativa y metadatos de asociación; no se guardan bytes de imagen en la base de datos.",
+            "La validación de formato, tamaño, nombre físico y acceso a los archivos queda especificada en el diseño técnico antes de implementar la subida."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-007",
+          "title": "Crear y administrar secciones del inicio",
+          "description": "Permitir crear y modificar secciones como “Loft en Arrecife”, con título, criterios validados, orden y estado de publicación.",
+          "areas": [
+            "API administrativa",
+            "Secciones de inicio",
+            "Persistencia"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-001",
+            "HU-004"
+          ],
+          "acceptanceCriteria": [
+            "Los endpoints permiten crear y modificar título, criterios permitidos, posición y estado publicado de cada sección.",
+            "Los criterios se validan contra una lista permitida y no aceptan SQL ni nombres de columnas libres.",
+            "La publicación y el orden configurados se reflejan en el endpoint público de inicio sin cambios de código."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-009",
+          "title": "Configurar filtros y características desde administración",
+          "description": "Administrar definiciones de filtro tipadas y sus valores por inmueble sin añadir una columna SQL por cada característica.",
+          "areas": [
+            "API administrativa",
+            "Filtros",
+            "Persistencia"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-001",
+            "HU-002",
+            "HU-005"
+          ],
+          "acceptanceCriteria": [
+            "El admin puede crear, modificar, ordenar y habilitar/deshabilitar definiciones boolean, number, text y select.",
+            "Los filtros públicos habilitados se exponen mediante GET /api/v1/filters con etiqueta, tipo, opciones y orden.",
+            "El admin puede asignar y modificar el valor de esas características en cada inmueble.",
+            "La búsqueda valida claves y operadores contra el catálogo; no acepta SQL ni columnas libres.",
+            "Deshabilitar un filtro no borra los valores existentes; las opciones con valores asociados se desactivan en vez de eliminarse físicamente."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "EP-003",
+      "title": "Demostrar la API con la ficha inmobiliaria de referencia",
+      "description": "Comprobar el backend contra el mismo inmueble usado en las evidencias del intent de migración, sin sustituir la prueba por datos inventados.",
+      "areas": [
+        "Evidencia",
+        "Integración",
+        "Documentación"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-008",
+          "title": "Abrir el endpoint del inmueble de referencia 13302",
+          "description": "Levantar la API local y abrir su endpoint de detalle para el inmueble properties.id=308, enlazándolo con la URL pública y el producto de origen usados en la migración.",
+          "areas": [
+            "Evidencia",
+            "API",
+            "Base de datos"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-002",
+            "HU-003",
+            "HU-006"
+          ],
+          "acceptanceCriteria": [
+            "Se abre y documenta el endpoint local de detalle para properties.id=308, correspondiente a la referencia 13302.",
+            "La evidencia enlaza la URL pública http://www.ideal-casa.es/venta-piso-ronda-13302.html, ps_product.id_product=456 y properties.id=308 mediante el mapeo de origen.",
+            "La respuesta del endpoint muestra las relaciones verificables del inmueble, incluidas las imágenes y sus rutas; no se presenta como válida una relación que no pueda comprobarse.",
+            "Si la URL pública o el endpoint no están accesibles en el entorno acordado, se documenta el bloqueo y no se simula la evidencia."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -4,12 +4,25 @@
   "type": "object",
   "required": ["event", "intentId", "timestamp"],
   "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "prevHash": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+    "eventHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "event": {
       "type": "string",
       "enum": [
         "intent.opened",
+        "intent.adopted",
+        "conversation.message",
+        "decision.opened",
+        "decision.resolved",
         "phase.entered",
         "phase.exited",
+        "phase.transitioned",
+        "gate.checked",
+        "approval.granted",
+        "approval.consumed",
+        "intent.blocked",
+        "intent.resumed",
         "model.changed",
         "intent.completed"
       ]
@@ -26,7 +39,55 @@
     "modelDurationMs": { "type": "integer", "minimum": 0 },
     "toolsDurationMs": { "type": "integer", "minimum": 0 },
     "humanDurationMs": { "type": "integer", "minimum": 0 },
-    "estimated": { "type": "boolean" }
+    "estimated": { "type": "boolean" },
+    "actor": { "type": "string" },
+    "approvalId": { "type": "string" },
+    "action": { "type": "string" },
+    "target": { "type": "string" },
+    "evidence": { "type": "string" },
+    "content": { "type": "string" },
+    "reason": { "type": "string" },
+    "decisionId": { "type": "string" },
+    "question": { "type": "string" },
+    "requiresUser": { "type": "boolean" },
+    "source": { "type": "string" },
+    "resolution": { "type": "string" },
+    "checkId": { "type": "string" },
+    "status": { "type": "string", "enum": ["PASS", "PENDING", "BLOCKED"] }
   },
+  "allOf": [
+    {
+      "if": { "properties": { "event": { "enum": ["approval.granted", "approval.consumed"] } } },
+      "then": { "required": ["approvalId", "action", "target", "actor"] }
+    },
+    {
+      "if": { "properties": { "event": { "const": "phase.transitioned" } } },
+      "then": { "required": ["fromPhase", "toPhase", "approvalId", "actor"] }
+    },
+    {
+      "if": { "properties": { "event": { "const": "gate.checked" } } },
+      "then": { "required": ["phase", "checkId", "status", "evidence", "actor"] }
+    },
+    {
+      "if": { "properties": { "event": { "const": "conversation.message" } } },
+      "then": { "required": ["content", "actor"] }
+    },
+    {
+      "if": { "properties": { "event": { "const": "intent.blocked" } } },
+      "then": { "required": ["phase", "reason", "actor"] }
+    },
+    {
+      "if": { "properties": { "event": { "const": "decision.opened" } } },
+      "then": { "required": ["decisionId", "question", "requiresUser", "source", "actor"] }
+    },
+    {
+      "if": { "properties": { "event": { "const": "decision.resolved" } } },
+      "then": { "required": ["decisionId", "resolution", "actor"] }
+    },
+    {
+      "if": { "properties": { "event": { "enum": ["intent.resumed", "intent.completed"] } } },
+      "then": { "required": ["phase", "approvalId", "actor"] }
+    }
+  ],
   "additionalProperties": false
 }

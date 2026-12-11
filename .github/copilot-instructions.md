@@ -11,3 +11,8 @@ ni guarda transiciones.
 
 No inventes requisitos, eventos ni métricas. Separa las decisiones confirmadas,
 el comportamiento observado y las cuestiones pendientes.
+
+Para el ciclo `/intent`, aplica también el núcleo determinista descrito en
+`aidlc/engine/` y en `.github/prompts/intent.prompt.md`: valida artefactos,
+mantén el registro de eventos como fuente de verdad, no saltes fases y no
+registres aprobaciones en nombre del usuario.

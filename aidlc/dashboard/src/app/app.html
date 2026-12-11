@@ -85,7 +85,7 @@
         <article>
           <span>Documentos</span>
           <strong>{{ totalDocuments() }}</strong>
-          <small>Archivos Markdown</small>
+          <small>Documentos y datos estructurados</small>
         </article>
       </section>
 
@@ -173,10 +173,10 @@
                       </td>
                       <td>
                         <span class="compact-badge" [class.available]="intent.chatAvailable">
-                          {{ intent.chatAvailable ? 'Disponible' : 'Pendiente' }}
+                          {{ intent.conversation.length }} mensajes
                         </span>
                       </td>
-                      <td>{{ intent.visualEvidence.length }}</td>
+                      <td>{{ intent.visualEvidence.length }} visual · {{ intent.documentEvidence.length }} doc.</td>
                       <td>{{ intent.documents.length }}</td>
                     </tr>
                   } @empty {
@@ -233,12 +233,24 @@
             <button
               type="button"
               role="tab"
+              [class.active]="detailTab() === 'risks'"
+              [attr.aria-selected]="detailTab() === 'risks'"
+              (click)="selectDetailTab('risks')"
+            >
+              Riesgos
+              @if (intent.risks.length > 0) {
+                <span class="tab-count risk-count">{{ intent.risks.length }}</span>
+              }
+            </button>
+            <button
+              type="button"
+              role="tab"
               [class.active]="detailTab() === 'code'"
               [attr.aria-selected]="detailTab() === 'code'"
               (click)="selectDetailTab('code')"
             >
               Código
-              <span class="tab-outcome" [class.ko]="codeOutcome(intent) === 'KO'">{{ codeOutcome(intent) }}</span>
+              <span class="tab-outcome" [class.ko]="codeOutcome(intent) === 'KO'" [class.pending]="codeOutcome(intent) === 'PENDIENTE'">{{ codeOutcome(intent) }}</span>
             </button>
             <button
               type="button"
@@ -247,7 +259,7 @@
               [attr.aria-selected]="detailTab() === 'audit'"
               (click)="selectDetailTab('audit')"
             >
-              Audit
+              Audit <span class="tab-count">{{ intent.conversation.length }}</span>
             </button>
             <button
               type="button"
@@ -256,15 +268,15 @@
               [attr.aria-selected]="detailTab() === 'evidence'"
               (click)="selectDetailTab('evidence')"
             >
-              Evidencias
+              Evidencias <span class="tab-count">{{ intent.visualEvidence.length + intent.documentEvidence.length }}</span>
             </button>
           </div>
 
           <div
             class="detail-grid"
-            [class.focus-view]="detailTab() === 'backlog' || detailTab() === 'audit' || detailTab() === 'evidence'"
+            [class.focus-view]="detailTab() === 'backlog' || detailTab() === 'risks' || detailTab() === 'audit' || detailTab() === 'evidence'"
           >
-            <div [class.audit-hidden]="detailTab() === 'backlog' || detailTab() === 'audit' || detailTab() === 'evidence'">
+            <div [class.audit-hidden]="detailTab() === 'backlog' || detailTab() === 'risks' || detailTab() === 'audit' || detailTab() === 'evidence'">
               @if (detailTab() === 'summary') {
               @if (intent.phases.length > 0) {
                 <div class="detail-section phase-section">
@@ -296,26 +308,75 @@
                     @if (phaseTransactions().length > 0) {
                       <ol>
                         @for (transaction of phaseTransactions(); track transaction.from + transaction.to) {
-                          <li>{{ transaction.from }} → {{ transaction.to }} <small>{{ transaction.timestamp }}</small></li>
+                          @if (transaction.from === '—') {
+                            <li>Intent started in {{ phaseName(intent, transaction.to) }} <small>· {{ transaction.timestamp }}</small></li>
+                          } @else {
+                            <li>{{ phaseName(intent, transaction.from) }} → {{ phaseName(intent, transaction.to) }} <small>· {{ transaction.timestamp }}</small></li>
+                          }
                         }
                       </ol>
                     } @else {
                       <p class="empty-state">Todavía no hay transiciones registradas.</p>
                     }
                   </div>
+                  @if (intent.engineState) {
+                    <section class="engine-state-panel" aria-label="Estado determinista del intent">
+                      <div class="engine-state-heading">
+                        <strong>Control determinista</strong>
+                        <span class="engine-source-badge">{{ intent.engineState.status }} · runtime-events</span>
+                      </div>
+                      <p>Secuencia {{ intent.engineState.sequence }} · actualizado {{ intent.engineState.updatedAt }}</p>
+                      @if (intent.phaseStateWarning) {
+                        <p class="engine-state-warning" role="alert">{{ intent.phaseStateWarning }}</p>
+                      }
+                      @if (intent.phaseGates.length > 0) {
+                        <ul class="engine-gate-list">
+                          @for (gate of intent.phaseGates; track gate.id) {
+                            <li>
+                              <span [class.gate-pass]="gate.status === 'PASS'" [class.gate-blocked]="gate.status === 'BLOCKED'">{{ gate.status }}</span>
+                              <span>
+                                <strong>{{ gate.id }}</strong> · {{ gate.description }}
+                                @if (gate.evidence) {
+                                  <small> · {{ gate.evidence }}</small>
+                                }
+                              </span>
+                            </li>
+                          }
+                        </ul>
+                      }
+                      @if (intent.traceability.length > 0) {
+                        <small>Trazabilidad: {{ intent.traceability.length }} criterios · {{ intent.traceabilityVerifiedCount }} verificados</small>
+                      }
+                      @if (intent.pendingApprovals.length > 0) {
+                        <p>Aprobaciones pendientes de uso: {{ intent.pendingApprovals.length }}</p>
+                      }
+                      @if (intent.pendingUserDecisionCount > 0) {
+                        <div class="engine-state-warning" role="status">
+                          {{ intent.pendingUserDecisionCount }} decisión(es) requieren tu respuesta antes de avanzar.
+                        </div>
+                        <ul class="engine-gate-list">
+                          @for (decision of intent.decisions; track decision.id) {
+                            @if (decision.requiresUser && decision.status === 'OPEN') {
+                              <li><span>ABIERTA</span><span><strong>{{ decision.id }}</strong> · {{ decision.question }}</span></li>
+                            }
+                          }
+                        </ul>
+                      }
+                    </section>
+                  } @else {
+                    <p class="engine-state-note">El estado se deriva de Audit; inicializa o adopta el intent con el motor para activar gates y transiciones controladas.</p>
+                  }
                 </div>
               }
 
               <div class="detail-section timing-section">
-                <span>Tiempo del intent</span>
+                <span>Tiempo transcurrido del intent</span>
                 @if (intent.timing; as timing) {
                   <div class="timing-summary">
                     <strong>{{ formatDuration(timing.totalDurationMs) }}</strong>
-                    <small>{{ timing.estimated ? 'Estimado' : 'Exacto' }}</small>
+                    <small>{{ timing.estimated ? 'Aproximado' : 'Exacto' }}</small>
                   </div>
-                  @if (timing.models.length > 0) {
-                    <p class="timing-models"><strong>Modelo(s):</strong> {{ timing.models.join(', ') }}</p>
-                  }
+                  <p class="timing-models"><strong>Modelos registrados:</strong> {{ timing.models.length > 0 ? timing.models.join(', ') : 'No registrados en los eventos del intent' }}</p>
                   @if (timing.modelChanges.length > 0) {
                     <p class="timing-models"><strong>Cambios de modelo:</strong>
                       @for (change of timing.modelChanges; track change.timestamp) {
@@ -323,9 +384,23 @@
                       }
                     </p>
                   }
+                  @if (phaseTimeSegments(intent).length > 0) {
+                    <div class="phase-time-chart" aria-label="Tiempo transcurrido por fase">
+                      <div class="phase-time-pie" role="img" aria-label="Gráfico circular del tiempo transcurrido por fase" [style.background]="phaseTimeGradient(intent)"></div>
+                      <ul class="phase-time-legend">
+                        @for (segment of phaseTimeSegments(intent); track segment.phase) {
+                          <li>
+                            <span class="phase-time-swatch" [style.background]="segment.color"></span>
+                            <span>{{ segment.phase }}</span>
+                            <strong>{{ formatDuration(segment.durationMs) }} · {{ formatPercent(segment.percent) }}</strong>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
                   <div class="timing-table" role="table" aria-label="Tiempos por fase">
                     <div class="timing-row timing-header" role="row">
-                      <strong>Fase</strong><strong>Total</strong><strong>Humano</strong><strong>Modelo</strong><strong>Herramientas</strong>
+                      <strong>Fase</strong><strong>Transcurrido</strong><strong>Humano</strong><strong>Tiempo modelo</strong><strong>Herramientas</strong><strong>Modelo usado</strong>
                     </div>
                     @for (phase of intent.phases; track phase.id) {
                       @if (phaseTiming(intent, phase.id); as timingPhase) {
@@ -335,11 +410,12 @@
                           <span>{{ formatDuration(timingPhase.humanDurationMs) }}</span>
                           <span>{{ formatDuration(timingPhase.modelDurationMs) }}</span>
                           <span>{{ formatDuration(timingPhase.toolsDurationMs) }}</span>
+                          <span>{{ timingPhase.model || 'No registrado' }}</span>
                         </div>
                       }
                     }
                   </div>
-                  <small class="timing-note">Los valores estimados se muestran sin presentarlos como exactos.</small>
+                  <small class="timing-note">{{ timing.basis }} Los tiempos humano, modelo y herramientas solo aparecen si el runtime los registra.</small>
                 } @else {
                   <p class="empty-state">No hay eventos automáticos del runtime para este intent.</p>
                 }
@@ -349,7 +425,7 @@
               @if (detailTab() === 'code') {
               <div class="detail-section complexity-intent-section">
                 <div class="section-heading-inline">
-                  <span>Complejidad del código generado</span>
+                  <span>Análisis de código asociado al intent</span>
                   <span class="complexity-status {{ intent.complexity.status.toLocaleLowerCase() }}">{{ codeOutcome(intent) }}</span>
                 </div>
                 @if (intent.technicalReview.status !== 'OK') {
@@ -361,7 +437,7 @@
                   </p>
                 }
                 @if (intent.complexity.status === 'NO_DISPONIBLE') {
-                  <p class="empty-state">No se han identificado funciones asociables a este intent.</p>
+                  <p class="empty-state">Pendiente: todavía no hay funciones de código asociadas y analizadas para este intent.</p>
                 } @else {
                   <p class="complexity-result">
                     {{ intent.complexity.summary.total }} funciones analizadas.
@@ -396,29 +472,51 @@
                   </ul>
                 }
               </div>
+              <div class="detail-section sql-review-section">
+                <div class="section-heading-inline"><span>Revisión de scripts SQL</span><span class="complexity-status">{{ intent.sqlReview.status === 'ANALIZADO' ? 'ANALIZADO' : 'PENDIENTE' }}</span></div>
+                @if (intent.sqlReview.status === 'NO_DISPONIBLE') {
+                  <p class="empty-state">No se encontraron scripts SQL para analizar.</p>
+                } @else {
+                  <p class="complexity-result">Archivos: {{ intent.sqlReview.files.join(', ') }}</p>
+                  @if (intent.sqlReview.findings.length === 0) {
+                    <p class="empty-state">Las reglas no detectaron sugerencias.</p>
+                  } @else {
+                    <ul class="sql-finding-list">
+                      @for (finding of intent.sqlReview.findings; track finding.rule + finding.file + finding.line) {
+                        <li [class.absurd-finding]="finding.absurd">
+                          <strong>{{ finding.rule }}{{ finding.absurd ? ' · regla absurda, no bloqueante' : '' }}</strong>
+                          <span>{{ finding.file }}:{{ finding.line }}</span>
+                          <p>{{ finding.message }}</p>
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              </div>
               }
 
               @if (detailTab() === 'summary') {
               <div class="detail-section detail-data">
                 <span>Información del intent</span>
-                <article><strong>Intención</strong><p>{{ intent.details.intention || 'Sin información registrada.' }}</p></article>
-                <article><strong>Contexto</strong><p>{{ intent.details.context || 'Sin información registrada.' }}</p></article>
-                <article><strong>Resultado esperado</strong><p>{{ intent.details.result || 'Sin información registrada.' }}</p></article>
-                <article><strong>Alcance</strong><p>{{ intent.details.scope || 'Sin información registrada.' }}</p></article>
-                <article><strong>Criterios de aceptación</strong><p>{{ intent.details.acceptance || 'Sin información registrada.' }}</p></article>
-                <article><strong>Preguntas pendientes</strong><p>{{ intent.details.openQuestions || 'Sin información registrada.' }}</p></article>
-                <article><strong>Responsables y participantes</strong><p>{{ intent.details.stakeholders || 'Sin información registrada.' }}</p></article>
+                <details><summary>Intención</summary><div class="detail-markdown" [innerHTML]="renderIntentMarkdown(intent.details.intention || 'No documentado en intent.md.')"></div></details>
+                <details><summary>Contexto</summary><div class="detail-markdown" [innerHTML]="renderIntentMarkdown(intent.details.context || 'No documentado en intent.md.')"></div></details>
+                <details><summary>Resultado esperado</summary><div class="detail-markdown" [innerHTML]="renderIntentMarkdown(intent.details.result || 'No documentado en intent.md.')"></div></details>
+                <details><summary>Alcance</summary><div class="detail-markdown" [innerHTML]="renderIntentMarkdown(intent.details.scope || 'No documentado en intent.md.')"></div></details>
+                <details><summary>Criterios de aceptación</summary><div class="detail-markdown" [innerHTML]="renderIntentMarkdown(intent.details.acceptance || 'No documentado en intent.md.')"></div></details>
+                <details><summary>Preguntas pendientes</summary><div class="detail-markdown" [innerHTML]="renderIntentMarkdown(intent.details.openQuestions || 'No documentado en intent.md.')"></div></details>
+                <details><summary>Responsables y participantes</summary><div class="detail-markdown" [innerHTML]="renderIntentMarkdown(intent.details.stakeholders || 'No documentado en intent.md.')"></div></details>
               </div>
 
-              <div class="detail-section">
-                <span>Documentos del intent</span>
+              <details class="detail-section document-list-section">
+                <summary>Documentos del intent · {{ intent.documents.length }}</summary>
+                @if (intent.documents.length === 0) { <p class="empty-state">No hay documentos asociados.</p> }
                 <ul>
                   @for (document of intent.documents; track document) {
                     <li><button type="button" (click)="openDocument(intent, document)"><span aria-hidden="true">▱</span>{{ document }}<span class="document-arrow" aria-hidden="true">→</span></button></li>
                   }
                 </ul>
                 <code>spaces/default/intents/{{ intent.slug }}</code>
-              </div>
+              </details>
 
               }
             </div>
@@ -437,7 +535,7 @@
                 @if (intent.backlog; as backlog) {
                   <div class="backlog-list">
                     @for (item of backlog.items; track item.id) {
-                      <details class="backlog-card" open>
+                      <details class="backlog-card">
                         <summary>
                           <span class="backlog-type">{{ item.type }}</span>
                           <strong>{{ item.id }} · {{ item.title }}</strong>
@@ -506,70 +604,124 @@
               </div>
             }
 
-            <div class="detail-column">
-              <div class="detail-section" [class.audit-hidden]="detailTab() !== 'audit'">
-                <span>Auditoría completa</span>
-                @if (chatLoading()) {
-                  <p class="loading-state">Leyendo auditoría…</p>
-                } @else if (chatError()) {
-                  <p class="error-state" role="alert">{{ chatError() }}</p>
-                } @else if (auditEvents().length > 0) {
-                  <div class="audit-thread">
-                    @for (event of auditEvents(); track $index) {
-                      <article class="audit-event" [class]="'audit-event-' + event.type.toLocaleLowerCase()">
-                        <div class="audit-event-header">
-                          <strong>{{ event.type }}</strong>
-                          <time>{{ event.timestamp }}</time>
+            @if (detailTab() === 'risks') {
+              <div class="detail-section risk-register-panel">
+                <div class="section-heading-inline">
+                  <div>
+                    <span>Registro de riesgos</span>
+                    <p>Riesgos observados y decisiones de tratamiento documentadas para este intent.</p>
+                  </div>
+                  <strong>{{ intent.risks.length }} {{ intent.risks.length === 1 ? 'riesgo' : 'riesgos' }}</strong>
+                </div>
+                @if (intent.risks.length > 0) {
+                  <div class="risk-list">
+                    @for (risk of intent.risks; track risk.id) {
+                      <article class="risk-card" [class.risk-accepted]="risk.status === 'ACEPTADO'">
+                        <header>
+                          <span>{{ risk.id }}</span>
+                          <strong class="risk-status" [class.accepted]="risk.status === 'ACEPTADO'">{{ risk.status }}</strong>
+                        </header>
+                        <h3>{{ risk.title }}</h3>
+                        <p>{{ risk.description }}</p>
+                        <div class="risk-assessment">
+                          <span>Probabilidad: <strong>{{ risk.likelihood.replace('_', ' ') }}</strong></span>
+                          <span>Impacto: <strong>{{ risk.impact.replace('_', ' ') }}</strong></span>
                         </div>
-                        <strong class="audit-event-label">{{ event.label }}</strong>
-                        <p>{{ event.content }}</p>
+                        <p><strong>Tratamiento:</strong> {{ risk.mitigation }}</p>
+                        @if (risk.reportUrl && risk.reportFile) {
+                          <div class="risk-report-actions">
+                            <a class="risk-report-download" [href]="risk.reportUrl" target="_blank" rel="noopener">Abrir informe .md</a>
+                            <a class="risk-report-download" [href]="risk.reportUrl" [attr.download]="risk.reportFile">Descargar .md</a>
+                          </div>
+                        }
+                        <small><strong>Origen:</strong> {{ risk.source }}</small>
                       </article>
                     }
                   </div>
                 } @else {
-                  <p class="empty-state">No hay eventos auditados para este intent.</p>
+                  <p class="empty-state">No hay riesgos registrados para este intent.</p>
+                }
+              </div>
+            }
+
+            <div class="detail-column">
+              <div class="detail-section" [class.audit-hidden]="detailTab() !== 'audit'">
+                <span>Audit · conversación del intent ({{ intent.conversation.length }} mensajes)</span>
+                @if (chatLoading()) {
+                  <p class="loading-state">Leyendo auditoría…</p>
+                }
+                @if (chatError()) {
+                  <p class="error-state" role="alert">{{ chatError() }}</p>
+                }
+                @if (auditEvents().length > 0 || intent.conversation.length > 0) {
+                    <label class="audit-filter">
+                      <span>Filtrar por tipo de interacción</span>
+                      <select [value]="auditFilter()" (change)="setAuditFilter($any($event.target).value)">
+                        <option value="Todos">Todos los tipos</option>
+                        @for (type of auditTypes(); track type) {
+                          <option [value]="type">{{ type }} ({{ auditTypeCount(type) }})</option>
+                        }
+                      </select>
+                    </label>
+                    <p class="audit-filter-summary">{{ filteredAuditEvents().length }} de {{ auditEvents().length || intent.conversation.length }} interacciones</p>
+                  @if (filteredAuditEvents().length > 0) {
+                    <div class="audit-thread">
+                      @for (event of filteredAuditEvents(); track $index) {
+                        <article class="audit-event" [class]="'audit-event-' + event.type.toLocaleLowerCase()">
+                          <div class="audit-event-header"><strong>{{ event.type }}</strong><time>{{ event.timestamp }}</time></div>
+                          <strong class="audit-event-label">{{ event.label }}</strong>
+                          <p>{{ event.content }}</p>
+                        </article>
+                      }
+                    </div>
+                  } @else if (auditEvents().length > 0 || intent.conversation.length > 0) {
+                    <p class="empty-state">No hay interacciones para el tipo seleccionado.</p>
+                  }
+                }
+                @if (auditContent()) {
+                    <details class="audit-source">
+                      <summary>Ver audit.md original</summary>
+                      <pre>{{ auditContent() }}</pre>
+                    </details>
+                }
+                @if (auditEvents().length === 0 && intent.conversation.length === 0 && !chatLoading()) {
+                  <p class="empty-state">Este intent no tiene mensajes de conversación registrados.</p>
+                }
+                @if (!auditContent() && !chatLoading()) {
+                  <p class="empty-state">El archivo audit.md no está disponible; los mensajes del intent se muestran arriba cuando existen.</p>
                 }
               </div>
 
               <div class="detail-section" [class.audit-hidden]="detailTab() !== 'evidence'">
-                <span>Evidencias gráficas</span>
-                @if (intent.visualVerification.viewport; as viewport) {
-                  <small>Viewport: {{ viewport.width }} × {{ viewport.height }}</small>
-                }
-                @if (intent.visualVerification.criteria.length > 0) {
-                  <div class="visual-criteria">
-                    <strong>Criterios visuales</strong>
-                    <ul>
-                      @for (criterion of intent.visualVerification.criteria; track criterion.id) {
-                        <li><b>{{ criterion.application }}</b> · {{ criterion.route }} — {{ criterion.expected }}</li>
-                      }
-                    </ul>
-                  </div>
-                }
+                <span>Evidencias del intent</span>
                 @if (intent.visualVerification.videoRequired && !intent.visualVerification.videoPresent) {
                   <p class="video-required-warning">Vídeo obligatorio pendiente: la verificación visual está bloqueada.</p>
                 }
                 @if (intent.visualEvidence.length > 0) {
-                  @for (group of evidenceGroups(intent); track group.category) {
-                    <details class="evidence-category">
-                      <summary>
-                        <span>{{ group.category }}</span>
-                        <small>{{ group.evidence.length }} evidencias</small>
-                      </summary>
-                      <div class="detail-evidence">
-                        @for (evidence of group.evidence; track evidence.url) {
-                          <button class="evidence-trigger" type="button" (click)="openEvidence(evidence)">
-                            @if (evidence.mediaType === 'video') { <video [src]="evidence.url" controls preload="metadata"></video> }
-                            @else { <img [src]="evidence.url" [alt]="'Evidencia ' + evidence.label" loading="lazy" /> }
-                            <small>{{ evidence.label }}</small>
-                          </button>
-                        }
-                      </div>
-                    </details>
-                  }
+                  <div class="evidence-gallery">
+                    @for (evidence of intent.visualEvidence; track evidence.url) {
+                      <button class="evidence-trigger" type="button" (click)="openEvidence(evidence)">
+                        @if (evidence.mediaType === 'video') { <video [src]="evidence.url" controls preload="metadata"></video> }
+                        @else { <img [src]="evidence.url" [alt]="'Evidencia ' + evidence.label" loading="lazy" /> }
+                        <strong>{{ evidence.label }}</strong>
+                      </button>
+                    }
+                  </div>
                 } @else {
-                  <p class="empty-state">No hay evidencias para este intent.</p>
+                  <p class="empty-state">No se capturaron evidencias visuales para este intent.</p>
                 }
+                <div class="document-evidence-section">
+                  <strong>Evidencia documental</strong>
+                  @if (intent.documentEvidence.length > 0) {
+                    <ul class="document-evidence-list">
+                      @for (evidence of intent.documentEvidence; track evidence.name) {
+                        <li><a [href]="evidence.url" target="_blank" rel="noopener">{{ evidence.label }} <small>({{ evidence.name }})</small></a></li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="empty-state">No hay documentos de evidencia vinculados en la matriz de trazabilidad.</p>
+                  }
+                </div>
               </div>
             </div>
           </div>
@@ -689,6 +841,18 @@
                   }
                 </ul>
               }
+              @case ('table') {
+                <div class="markdown-table-wrap">
+                  <table class="markdown-table">
+                    <thead><tr>@for (header of block.headers; track $index) { <th>{{ header }}</th> }</tr></thead>
+                    <tbody>
+                      @for (row of block.rows; track $index) {
+                        <tr>@for (cell of row; track $index) { <td>{{ cell }}</td> }</tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
               @case ('code') {
                 @if (block.language === 'mermaid') {
                   <app-mermaid-diagram [source]="block.lines.join('\n')" />
@@ -703,4 +867,3 @@
     </section>
   </div>
 }
-

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "risks": [
+    {
+      "id": "RISK-001",
+      "title": "Cobertura desigual de los filtros inmobiliarios",
+      "description": "La base de datos guarda baños y dormitorios como valores numéricos en una cobertura amplia, pero ascensor solo aparece en 339 vínculos de características y el campo operation está NULL en siete conflictos de origen. La API podría devolver listados incompletos o aparentar certeza si estos vacíos y discrepancias se ocultan.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Cuantificar cobertura por filtro y preservar explícitamente nulos/discrepancias; documentar qué significa un filtro cuando la característica falta antes de habilitarlo en producción.",
+      "source": "ideal-casa-database/schema.sql; ideal-casa-database/reports/validation-report.json; consulta local de properties.id=308"
+    },
+    {
+      "id": "RISK-002",
+      "title": "Endpoints de administración sin autenticación",
+      "description": "El usuario decidió no añadir autenticación a las operaciones administrativas en este alcance local. Si el servidor se enlaza a una interfaz de red o se comparte fuera del entorno local, terceros podrían crear o modificar inmuebles y secciones.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Enlazar el servidor únicamente a loopback para la ejecución local y no exponerlo a redes externas; reconsiderar autenticación antes de cualquier despliegue o uso compartido.",
+      "source": "Decisión del usuario registrada en audit.md; intent.md#Decisión-confirmada"
+    }
+  ]
+}

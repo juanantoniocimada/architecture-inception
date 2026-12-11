@@ -3,26 +3,42 @@ description: Inicia un nuevo intent AI-DLC con el ciclo determinista central
 agent: agent
 ---
 
-Activa el flujo central de creación de intents AI-DLC. Este comando siempre
-inicia un intent nuevo y nunca reutiliza otro intent existente.
+Activa el flujo AI-DLC en el proyecto activo. Por defecto inicia un intent
+nuevo. Si el usuario pide continuar, abrir o adaptar uno existente, localízalo
+en el proyecto activo y continúa ese intent; si hay más de una coincidencia,
+pregunta cuál antes de editar. Nunca arrastres requisitos de negocio de otro
+proyecto por el mero hecho de que su intent esté abierto.
 
 ## Preparación obligatoria
 
 Antes de responder:
 
-1. Lee `aidlc/spaces/default/memory/README.md`.
-2. Lee `aidlc/spaces/default/memory/phases/construction.md`.
-3. Lee `aidlc/spaces/default/memory/phases/intent-lifecycle.json`.
-4. Lee `aidlc/spaces/default/memory/intent-motor-prompt.md` (estructura de backlog en SPECIFICATION).
-5. Revisa los directorios existentes en `aidlc/spaces/default/intents/` para
-   obtener el siguiente identificador numérico disponible.
-6. Si existe un intent cerrado, revisa su formato de tiempos, evidencias,
-   métricas y auditoría, sin copiar sus requisitos de negocio.
+1. Identifica el repositorio activo y la raíz AI-DLC del proyecto. Define
+   `<AIDLC_ROOT>` como la carpeta que contiene `spaces/` y `memory/`; en este
+   repositorio suele ser `aidlc/`, pero localízala de nuevo en cada proyecto.
+   Define también el espacio activo desde su configuración (por defecto,
+   `spaces/default`). Resuelve las rutas desde esas raíces, no desde rutas
+   absolutas guardadas en memoria.
+2. Lee las instrucciones aplicables del repositorio y su memoria de proyecto:
+   `AGENTS.md`/`README`, índice de memoria AI-DLC, reglas de construcción,
+   catálogo de fases y `intent-motor-prompt.md`.
+3. Lee fuentes o perfiles de dominio solo cuando sean pertinentes al intent
+   actual. No cargues la migración inmobiliaria ni sus cifras, reglas, URLs,
+   herramientas o criterios para otro proyecto.
+4. Si no existe perfil de proyecto, inspecciona el código/documentos pertinentes
+   y la conversación; crea solo la memoria mínima que sea útil. No bloquees el
+   inicio por la ausencia de perfil.
+5. Revisa los intents de `<AIDLC_ROOT>/<SPACE>/intents/` para encontrar el ID libre
+   si vas a crear uno, o localizar el intent que el usuario pidió continuar.
+   Usa intents cerrados solo como referencia de formato y proceso, nunca como
+   fuente de requisitos del nuevo intent.
 
 ## Inicio determinista
 
-El intent comienza siempre en la fase `DISCOVERY` («Descubrimiento»). No avances
-de fase, no diseñes y no implementes todavía.
+El intent nuevo comienza en la primera fase del catálogo activo (por defecto,
+`DISCOVERY`). No avances de fase, no diseñes ni implementes durante el saludo.
+Si el mensaje inicial ya contiene contexto, alcance o evidencia, consérvalo y
+no preguntes de nuevo lo que ya está respondido.
 
 Responde únicamente con una breve confirmación y la primera pregunta:
 
@@ -31,64 +47,116 @@ Responde únicamente con una breve confirmación y la primera pregunta:
 
 Después de cada respuesta del usuario:
 
-- registra únicamente el mensaje del usuario en el `audit.md` del intent;
-- formula la siguiente pregunta pendiente de Descubrimiento;
+- registra en `audit.md` el intercambio como conversación, con el mensaje del usuario y la respuesta del asistente (incluidas preguntas y respuestas), sin inventar contenido ni datos de runtime;
+- cuando el runtime proporcione el texto exacto de cada intervención, registra cada mensaje con `record-message` (o la integración equivalente) para guardar actor y hora junto con Audit; si no hay integración para capturar el mensaje exacto, declara esa limitación y no reconstruyas transcripciones como si fueran telemetría;
+- formula una pregunta pendiente y concreta de la fase actual;
 - no inventes respuestas ni completes campos por suposición;
-- cuando la fase esté completa, resume lo entendido y pregunta:
-  «Vamos a pasar a la fase de Intención, ¿sigo? ¿Tienes alguna pregunta?».
+- cuando la fase esté lista, resume lo acordado, señala decisiones pendientes y
+  permite avanzar con una indicación clara. Responde cualquier pregunta del
+  usuario sin cambiar de fase; si dice `next`/`siguiente`, avanza cuando la
+  fase esté lista y no haya una decisión material pendiente que requiera su
+  elección.
 
-Solo después de una confirmación explícita puedes pasar a la fase siguiente.
 Respeta siempre el orden de
-`aidlc/spaces/default/memory/phases/intent-lifecycle.json`.
+`<AIDLC_ROOT>/<SPACE>/memory/phases/intent-lifecycle.json`.
 
 ## Confirmación en cada fase
 
-Al completar cada fase, resume el resultado y pregunta antes de avanzar:
-«Vamos a pasar a la fase de [nombre de la siguiente fase], ¿sigo? ¿Tienes
-alguna pregunta?». Espera la respuesta, atiende las preguntas y no avances
-hasta recibir una confirmación explícita. Registra la transición en `audit.md`.
+Al completar cada fase, resume el resultado y ofrece el paso siguiente. Espera
+confirmación si el usuario aún no ha indicado que continúes; acepta `next`,
+`siguiente`, `sí` u otra confirmación inequívoca. Si el usuario pregunta algo,
+contéstalo manteniendo la fase y luego retoma el paso pendiente. Registra una
+transición en `audit.md` solo cuando suceda, nunca antes.
 
 Al terminar la última fase, pregunta de forma equivalente si se puede dar por
 finalizado el intent y si el usuario tiene alguna pregunta; no lo cierres sin
 su confirmación explícita.
 
+## Control determinista obligatorio
+
+El prompt guía el análisis semántico; el núcleo en `aidlc/engine/` es la fuente
+determinista del estado. Tras crear `intent.md`, ejecuta `init` para intents
+nuevos e incluye `--model <id>` con el identificador de modelo que el runtime
+haya expuesto en el contexto. Si no está disponible, registra literalmente
+`No disponible`; no lo deduzcas ni lo inventes. El evento inicial y Audit
+conservarán ese dato para mostrarlo en el dashboard. Solo adopta un intent anterior si el usuario pidió continuar ese intent
+y declara su fase actual. Usa `status` para leer fase y `validate` antes de
+publicar cambios. No derives ni escribas un estado alternativo en el dashboard.
+
+Cada fase tiene un checklist en `phase-gates.json`. Marca un gate PASS solo
+después de inspeccionar la evidencia; usa `check` con una ruta relativa real
+dentro de la carpeta del intent. La existencia del archivo se comprueba por
+código; el contenido semántico requiere revisión y no se debe inferir de que el
+archivo exista.
+
+Antes de una transición, ejecuta `validate`, comprueba que todos los gates de
+la fase actual están PASS y obtiene la aprobación de un solo uso para la fase
+objetivo mediante el comando interactivo `approve`. Después ejecuta `transition`
+con ese ID. Si la aprobación interactiva no está disponible en el entorno,
+detente en la fase lista y proporciona el comando para que el usuario lo ejecute;
+no escribas una aprobación por él. No saltes fases ni reutilices aprobaciones.
+Para acciones externas, la integración debe llamar `authorize-action` con la
+misma acción y alcance antes de producir el efecto.
+
+Valida con `validate` después de actualizar documentos. Mantén
+`traceability.json` con enlaces entre criterios de aceptación, backlog, código
+y evidencias cuando esos artefactos existan. El registro de eventos es
+append-only y fuente de verdad; `intent-state.json` es una proyección. Si una
+proyección no coincide, usa `sync` para reconstruirla desde los eventos, nunca
+edites el estado proyectado a mano.
+
+Registra las decisiones materiales pendientes en decisions.json mediante el
+comando decision add, marcando --requires-user true cuando haga falta una
+respuesta del usuario. La transición queda bloqueada hasta que esas decisiones
+se resuelvan mediante decision resolve; para decisiones de usuario, el motor
+solicita una confirmación interactiva en terminal. No cambies una decisión a
+RESOLVED por interpretación o por un next ambiguo.
+
 ## Creación documental
 
 Cuando ya exista información suficiente para identificar el nuevo intent:
 
-- crea `aidlc/spaces/default/intents/<id>-<slug>/`;
+- crea `<AIDLC_ROOT>/<SPACE>/intents/<id>-<slug>/`;
 - crea `intent.md` con las respuestas confirmadas por el usuario;
-- crea `audit.md` con el historial de mensajes del usuario;
+- usa, cuando haya información para ellos, encabezados H2 reconocibles:
+  `Intención` (o `Objetivo`), `Contexto`, `Resultado esperado`, `Alcance`,
+  `Criterios de aceptación`, `Preguntas pendientes` y
+  `Responsables y participantes`. Se admiten títulos numerados y subtítulos
+  como «Alcance propuesto»; no rellenes apartados sin evidencia;
+- crea `audit.md` con el historial conversacional entre usuario y asistente, además de decisiones y transiciones;
+- crea `risk-register.json` cuando se identifique un riesgo; si todavía no hay riesgos, usa `{ "version": 1, "risks": [] }`;
 - crea `runtime-events.jsonl`; registra los eventos que la integración pueda
   proporcionar y documenta los que no estén disponibles;
 - deja sin completar los campos todavía pendientes;
 - documenta en el `intent.md` el contexto específico, las reglas confirmadas,
   lo observado y las cuestiones pendientes.
-- define con el usuario cómo se demostrarán los resultados mediante evidencias
-  visibles en el dashboard, incluso si el intent no cambia una interfaz;
-  documenta criterios, herramienta, ruta y datos no sensibles;
-- para una migración de base de datos, planifica capturas y al menos un vídeo
-  final mostrando en Datasette las tablas y comprobaciones acordadas;
-- incluye desde el inicio la obligación de registrar el análisis técnico del
-  código en `quality-review.json` durante `TECHNICAL_REVIEW`;
-- incluye como criterios de aceptación la ruta, el viewport, los estados y los
-  elementos visuales de la demostración; crea `visual-verification.json` con
-  esos criterios;
-- si el intent modifica una interfaz o migra una base de datos, incluye
-  `Vídeo final obligatorio: true`,
-  exige al menos un vídeo final `.webm` o `.mp4` y no permite aprobar la
-  demostración sin que esté enlazado en `audit.md`;
-- organiza la evidencia final en
-  `aidlc/artifacts/visual-check/<id-del-intent>/`, con nombres que identifiquen
-  aplicación, ruta y estado, y enlaza cada evidencia desde `audit.md`;
-- si no modifica una interfaz, documenta `Verificación visual: N/A` en
-  `intent.md` y `audit.md` para la verificación de cambios de interfaz; esto no
-  exime de aportar evidencias ni de demostrar una migración de datos.
-- valida `visual-verification.json` contra
-  `aidlc/spaces/default/memory/phases/visual-verification.schema.json`.
+- distingue evidencia del código/datos, decisiones confirmadas por el usuario
+  e hipótesis; no copies cifras ni decisiones de ejemplos de plantilla como si
+  fueran requisitos del proyecto.
+- determina qué evidencia demostraría realmente los criterios de aceptación
+  de este proyecto. Usa código, logs, consultas, capturas, grabaciones o
+  verificaciones de interfaz solo cuando apliquen; no impongas Dashboard,
+  Datasette, navegador ni vídeo a intents que no los necesiten;
+- si el usuario pide o los criterios acordados requieren una demostración
+  visual, registra herramienta, ruta, viewport y contenido que se verificará.
+  No presentes una evidencia no capturada como existente;
+- si el intent modifica código, registra el análisis técnico del código real
+  en el formato de revisión del proyecto durante `TECHNICAL_REVIEW`; si no hay
+  código asociado, deja `PENDIENTE`/`NO_DISPONIBLE`, no `KO`;
+- crea `visual-verification.json` solo si hay criterios de verificación visual
+  acordados. Incluye ruta, viewport y estados únicamente cuando apliquen;
+- guarda evidencias bajo el directorio de artefactos configurado por el
+  proyecto, con nombres legibles y vínculos desde `audit.md`; no asumas que la
+  raíz se llama `aidlc/` ni que todo proyecto debe producir medios visuales;
+- si no modifica una interfaz, registra `Verificación visual: N/A`; esto no
+  exime de comprobar los demás criterios acordados con evidencia pertinente.
+- valida los JSON contra los esquemas existentes bajo
+  `<AIDLC_ROOT>/<SPACE>/memory/phases/`; no inventes esquemas si no existen.
+- Al registrar riesgos, distingue hechos de hipótesis, no inventes probabilidad/impacto y usa `NO_EVALUADO` cuando falte evidencia. Cuando el usuario acepte un riesgo, cambia su estado a `ACEPTADO` sin borrar el riesgo ni la mitigación; conserva la decisión en `audit.md`.
 
-El dashboard se actualizará posteriormente mediante su generador habitual. No
-uses `localStorage` como fuente de verdad del ciclo.
+Si el proyecto tiene dashboard, actualiza sus datos mediante el generador
+habitual y conserva la fuente de verdad en los archivos del intent; no uses
+`localStorage` como fuente de verdad del ciclo.
 
 ## Generación de backlog en SPECIFICATION
 
@@ -113,18 +181,18 @@ uses `localStorage` como fuente de verdad del ciclo.
      "items": [
        {
          "type": "EPICA",
-         "id": "EP-MIG-01",
+         "id": "EP-01",
          "title": "...",
          "description": "...",
-         "areas": ["Backend", "Base de datos"],
+         "areas": ["Área afectada"],
          "status": "PENDIENTE",
          "stories": [
            {
              "type": "HU",
-             "id": "HU-MIG-01-01",
+             "id": "HU-01-01",
              "title": "...",
              "description": "...",
-             "areas": ["Backend"],
+             "areas": ["Área afectada"],
              "status": "PENDIENTE",
              "acceptanceCriteria": ["Criterio 1", "Criterio 2"],
              "dependsOn": ["..."]
@@ -136,8 +204,10 @@ uses `localStorage` como fuente de verdad del ciclo.
    ```
 
 3. **Validaciones antes de generar backlog**:
-   - [ ] intent.md tiene todas las 7 secciones
-   - [ ] Backlog tiene al menos 1 épica
+   - [ ] intent.md contiene las secciones acordadas; los campos desconocidos
+         están marcados como pendientes, no inventados
+   - [ ] El backlog refleja el tamaño real del trabajo y contiene épicas solo
+         cuando ayuden a agrupar varias HUs
    - [ ] Cada HU tiene título, descripción, criterios de aceptación
    - [ ] No hay HUs de análisis/diseño
    - [ ] Dependencias no tienen ciclos
@@ -148,15 +218,22 @@ uses `localStorage` como fuente de verdad del ciclo.
    - Pedir revisión antes de continuar
    - No generar un backlog incompleto
 
+## Registro de riesgos
+
+Cada riesgo identificado durante el ciclo se anota en `risk-register.json` con ID, título, descripción basada en evidencia, probabilidad, impacto, estado, mitigación y fuente. Usa el esquema de riesgos del espacio activo; si el proyecto tiene dashboard, publica allí el mismo registro. No corrijas ni descartes valores de origen para eliminar una discrepancia: conserva su procedencia y registra el riesgo asociado.
+
 ## Metadatos de runtime
 
 Si el runtime dispone de una integración de eventos, debe registrar los eventos
 descritos en
-`aidlc/spaces/default/memory/phases/runtime-events.schema.json` dentro de
-`runtime-events.jsonl` del intent. Este repositorio no incluye esa integración
-automática; su ausencia debe quedar documentada. Las duraciones de modelo,
+`<AIDLC_ROOT>/<SPACE>/memory/phases/runtime-events.schema.json` dentro de
+`runtime-events.jsonl` del intent. Comprueba si hay integración automática en
+el proyecto; su ausencia debe quedar documentada. Las duraciones de modelo,
 herramientas y tiempo humano deben incluir `estimated: true` cuando no
 provengan de una métrica exacta del runtime; nunca deben inventarse.
+Al cerrar una fase o completar un intent, pasa el identificador real del
+modelo con `--model <id>` o `AIDLC_MODEL`; si la integración no lo conoce,
+déjalo sin registrar y no lo deduzcas del nombre de la aplicación.
 
 ## Reglas de construcción y validación
 
@@ -175,24 +252,32 @@ provengan de una métrica exacta del runtime; nunca deben inventarse.
   funciones simuladas ni resultados calculados a mano.
 - Si una función no puede asociarse al alcance, registra `NO_DISPONIBLE` y el
   motivo; no la sustituyas por código ficticio.
-- En `BUSINESS_VALIDATION`, valida los criterios funcionales y, si aplica,
-  levanta únicamente los servicios necesarios con comandos y puertos
-  documentados en `aidlc/spaces/default/memory/entornos-locales.md`. Comprueba
-  respuestas HTTP, persistencia y estados visibles.
-- Toda captura, grabación o demostración visual requiere autorización explícita
-  del usuario. Si no se autoriza, registra `BLOCKED` o pendiente; no arranques
-  aplicaciones, navegadores ni grabaciones para esa verificación.
-- Si se autoriza una demostración visual en navegador, usa viewport 1440 × 900
-  salvo que el intent defina otro y espera a que la URL responda. Captura los
-  criterios acordados y, cuando sea obligatorio, graba el vídeo final. Un fallo
-  o ausencia de evidencia requerida deja la demostración en `FAIL` o
-  `BLOCKED`, nunca en `PASS`.
-- Al finalizar los cambios, pregunta conjuntamente si el usuario autoriza
-  tests y verificación visual. No ejecutes ninguno sin autorización explícita.
+- Si hay scripts SQL en el alcance y el intent pide revisión de SQL, aplica
+  reglas relevantes al motor y al contexto; registra archivo, línea y
+  sugerencia, separadas del análisis ciclomático. Son sugerencias, no fallos
+  automáticos: inspecciona el contexto antes de marcar un problema.
+- Ejecuta reglas humorísticas o experimentales (por ejemplo,
+  `SQL-ABSURDA-001`) solo si el perfil del proyecto activo las define o el
+  usuario las pide en este intent. Márcalas no bloqueantes y nunca las presentes
+  como defectos reales ni cambies código por su resultado.
+- Si aún no hay código asociado al intent, publica `PENDIENTE`/`NO_DISPONIBLE`;
+  no conviertas la ausencia de análisis en `KO`.
+- En `BUSINESS_VALIDATION`, valida los criterios funcionales y, si se necesitan
+  servicios locales, consulta primero la documentación de entorno del proyecto.
+  Comprueba respuestas, persistencia y estados únicamente si forman parte del
+  resultado esperado.
+- Verifica criterios con acciones de solo lectura y comprobaciones locales
+  seguras cuando formen parte del intent. Pide decisión antes de escribir en
+  producción, borrar datos, publicar, enviar comunicaciones o realizar otra
+  acción externa/irreversible. No vuelvas a pedir autorización ya concedida
+  para la misma acción y alcance.
+- Si una evidencia acordada no puede obtenerse, deja su estado como `BLOCKED` o
+  pendiente y explica la limitación; nunca marques `PASS` sin comprobarlo.
+- No añadas ni ejecutes suites de tests que el usuario no haya pedido. Si el
+  usuario pide verificar, ejecuta las comprobaciones pertinentes al proyecto y
+  alcance autorizados; no conviertas una comprobación visual en requisito
+  universal.
 - En `OUTCOME_REVIEW`, enlaza las evidencias, tiempos, métricas, resultados y
-  bloqueos en `audit.md`. Cada intent debe tener al menos una evidencia visual
-  del resultado visible en el dashboard; si no se puede generar o comprobar,
-  registra `BLOCKED` y el motivo, sin cerrar el intent como validado. Comprueba
-  que `intent.md`, `audit.md`,
-  `quality-review.json`, `runtime-events.jsonl` y el dashboard no se
-  contradicen.
+  bloqueos en `audit.md`. Comprueba que los documentos generados y la vista del
+  proyecto (si existe) no se contradigan. No declares verificado lo que no se
+  haya comprobado.

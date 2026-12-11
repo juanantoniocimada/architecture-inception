@@ -1,0 +1,39 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "criteria": [
+    {
+      "id": "data-01",
+      "application": "Datasette",
+      "route": "http://127.0.0.1:8010/ideal-casa/properties/308",
+      "expected": "Mostrar el esquema inmobiliario aprobado, tablas de inmuebles y relaciones, y comprobaciones de integridad acordadas usando datos no sensibles.",
+      "evidence": [
+        "busqueda-referencia-13302.png",
+        "ideal-casa-13302-regression.webm"
+      ]
+    },
+    {
+      "id": "photos-01",
+      "application": "Datasette y rutas de medios aprobadas",
+      "route": "http://127.0.0.1:8010/ideal-casa?sql=consulta-de-property_images-para-properties.id-308",
+      "expected": "Mostrar los vínculos inmueble-foto, orden y portada verificados, además del resultado de existencia y validez de las rutas acordadas.",
+      "evidence": [
+        "fotos-verificadas.png",
+        "ideal-casa-13302-regression.webm"
+      ]
+    },
+    {
+      "id": "web-regression-13302",
+      "application": "Web de Ideal Casa con Playwright y Datasette",
+      "route": "http://www.ideal-casa.es/buscar?search_query=13302 → http://www.ideal-casa.es/venta-piso-ronda-13302.html; Datasette properties/308",
+      "expected": "Playwright busca 13302, abre la ficha, compara fuente 456 con properties.id 308 en SQLite/Datasette y muestra ambos en un vídeo; además las 19 fotos enlazadas del registro se muestran con ruta, posición y portada.",
+      "evidence": [
+        "busqueda-referencia-13302.png",
+        "fotos-verificadas.png",
+        "ideal-casa-13302-regression.webm"
+      ]
+    }
+  ]
+}

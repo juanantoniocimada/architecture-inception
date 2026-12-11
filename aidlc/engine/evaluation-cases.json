@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "purpose": "Casos de evaluación para las reglas deterministas de /intent",
+  "runner": "node --test aidlc/engine/engine.test.mjs",
+  "cases": [
+    { "id": "phase-order", "automated": true, "input": "Transición de DISCOVERY directamente a SPECIFICATION", "expected": "BLOCKED: solo se permite la fase inmediatamente siguiente" },
+    { "id": "approval-required", "automated": true, "input": "Transición sin aprobación registrada", "expected": "BLOCKED: aprobación ausente" },
+    { "id": "approval-scope", "automated": true, "input": "Reutilizar aprobación con otra fase o acción", "expected": "BLOCKED: acción/alcance no coinciden" },
+    { "id": "approval-single-use", "automated": true, "input": "Consumir dos veces la misma aprobación", "expected": "BLOCKED: aprobación ya consumida" },
+    { "id": "schema-validation", "automated": true, "input": "Guardar un evento con una propiedad no declarada", "expected": "BLOCKED: validación estructural" },
+    { "id": "decision-gate", "automated": true, "input": "Intentar avanzar con una decisión OPEN que requiere respuesta del usuario", "expected": "BLOCKED hasta que el usuario resuelva la decisión" },
+    { "id": "resume", "automated": true, "input": "Reanudar desde el registro append-only con aprobación válida de un solo uso", "expected": "Estado ACTIVE reproducido en la fase bloqueada" },
+    { "id": "resume-approval-scope", "automated": true, "input": "Reanudar sin aprobación coincidente o reutilizando una consumida", "expected": "BLOCKED: aprobación de reanudación inválida" },
+    { "id": "completion-gate", "automated": true, "input": "Completar el intent antes de OUTCOME_REVIEW o sin aprobación", "expected": "BLOCKED: cierre solo en fase final y con aprobación" },
+    { "id": "event-tampering", "automated": true, "input": "Modificar un evento dentro de la cadena SHA-256", "expected": "BLOCKED: hash de evento no coincide" },
+    { "id": "evidence-exists", "automated": false, "input": "Marcar PASS con un archivo inexistente o fuera del intent", "expected": "BLOCKED: evidencia no verificable" },
+    { "id": "traceability", "automated": false, "input": "Referenciar un criterio o ID de backlog inexistente", "expected": "BLOCKED: enlace de trazabilidad inválido" },
+    { "id": "projection-rebuild", "automated": false, "input": "Reconstruir proyecciones desde eventos tras perder el estado", "expected": "Estado y fase reproducidos sin duplicar transiciones" }
+  ]
+}

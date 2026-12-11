@@ -1,0 +1,2 @@
+{"event":"intent.opened","intentId":"001","timestamp":"2026-12-07T16:06:34Z","estimated":false,"phase":"DISCOVERY"}
+{"event":"phase.entered","intentId":"001","timestamp":"2026-12-07T16:06:34Z","estimated":false,"phase":"DISCOVERY"}

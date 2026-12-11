@@ -99,8 +99,10 @@
 
 ## Backlog de construcción
 
-- Al comenzar `CONSTRUCTION`, crea `backlog.json` en la carpeta del intent y
-  valídalo contra `backlog.schema.json`.
+- `backlog.json` se genera en `SPECIFICATION`, según el ciclo de
+  [intent-lifecycle.md](./intent-lifecycle.md), y se valida contra
+  `backlog.schema.json`. En `CONSTRUCTION` se implementa y actualiza el estado
+  de ese backlog; no se pospone su creación a esta fase.
 - El backlog pertenece exclusivamente a la implementación de `CONSTRUCTION`:
   describe cambios de código, migraciones, contratos, integración y validación
   técnica. No mezcles tareas de descubrimiento, diseño de producto o trabajo
@@ -131,6 +133,15 @@
 - `quality-review.json` debe derivarse del mismo análisis real que se publica
   en el dashboard. Si sus funciones, métricas o estado no coinciden, la
   revisión queda en `ATENCION` y la discrepancia debe registrarse en `audit.md`.
+- Analiza los scripts SQL reales del alcance aparte de la complejidad de código:
+  busca `SELECT *`, `UPDATE`/`DELETE` sin `WHERE` y tablas sin clave primaria.
+  Registra archivo, línea y sugerencia; son hallazgos que requieren revisión de
+  contexto, no fallos automáticos.
+- Ejecuta `SQL-ABSURDA-001` como broma no bloqueante: si falta el comentario
+  «¡viva la tabla!», sugiere añadirlo para animar la base de datos. Etiquétalo
+  como absurdo y nunca cambies el SQL por esa sugerencia.
+- Si no hay código asociado al intent, muestra `PENDIENTE`/`NO_DISPONIBLE`;
+  nunca conviertas la ausencia de análisis en `KO`.
 
 ## Vídeo obligatorio de verificación
 

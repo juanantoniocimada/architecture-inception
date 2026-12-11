@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "phase": "CONSTRUCTION",
+  "items": [
+    {
+      "type": "EPICA",
+      "id": "EP-001",
+      "title": "Crear y verificar la nueva base inmobiliaria",
+      "description": "Implementar el esquema de siete tablas aprobado, migrar a él los datos inmobiliarios acordados y demostrar la correspondencia de una ficha web con su registro nuevo.",
+      "areas": [
+        "Base de datos",
+        "Integración",
+        "Pruebas"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-001",
+          "title": "Crear el esquema inmobiliario aprobado",
+          "description": "Sustituir el esquema vacío de prueba por las siete tablas aprobadas y sus claves, restricciones e índices necesarios.",
+          "areas": [
+            "Base de datos"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "schema.sql crea properties, categories, property_categories, property_features, property_images, migration_source_map y migration_issues.",
+            "Las relaciones internas usan claves foráneas con IDs nuevos; source_reference no es única ni se usa para enlazar filas.",
+            "Se aplican restricciones de integridad para estados booleanos, relaciones requeridas y unicidad de asociaciones donde corresponda.",
+            "El esquema no contiene tablas de clientes, pedidos, pagos, carritos ni otras áreas comerciales ajenas al catálogo inmobiliario."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-002",
+          "title": "Migrar los inmuebles y sus datos relacionados",
+          "description": "Implementar scripts reproducibles que lean el dump SQL de origen y carguen los 447 productos inmobiliarios con sus categorías, características, imágenes y trazabilidad en SQLite.",
+          "areas": [
+            "Base de datos",
+            "Integración"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-001"
+          ],
+          "acceptanceCriteria": [
+            "Se migran los 447 productos, incluidos los seis inactivos, preservando el estado original y el precio cero literal.",
+            "Se conservan título, descripciones, slug, referencia y demás valores originales aprobados sin corregir discrepancias.",
+            "Las categorías mantienen su jerarquía y sus relaciones con los inmuebles mediante IDs nuevos.",
+            "Las características numéricas tipadas proceden de las características estructuradas; los textos de origen permanecen intactos.",
+            "Cada imagen conserva la asociación, ruta original, posición y marca de portada del dump; la disponibilidad local del archivo se informa por separado.",
+            "El proceso no escribe ni altera el dump SQL ni el árbol de PrestaShop de origen.",
+            "La ejecución repetible no duplica filas y no sobrescribe silenciosamente una base destino que ya contenga datos."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-003",
+          "title": "Conservar la trazabilidad y las incidencias del origen",
+          "description": "Guardar los mapeos de IDs y registrar discrepancias y relaciones huérfanas de forma consultable sin inventar ni corregir asociaciones.",
+          "areas": [
+            "Base de datos",
+            "Integración"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-001",
+            "HU-002"
+          ],
+          "acceptanceCriteria": [
+            "migration_source_map enlaza ps_product 456 con el nuevo inmueble de ref. 13302 y registra los IDs de origen necesarios para categorías e imágenes.",
+            "Los siete conflictos de operación quedan con operation NULL y con ambos valores originales conservados y documentados en migration_issues.",
+            "Los valores numéricos de características estructuradas se conservan aunque discrepen del texto; cada discrepancia queda registrada.",
+            "La ref. 533 mantiene el error humano original: texto de un dormitorio y característica estructurada de dos.",
+            "Las relaciones huérfanas de los productos 587 y 618 se conservan en migration_issues sin asociarlas a otro inmueble.",
+            "Las consultas y relaciones se resuelven por IDs nuevos y claves foráneas, nunca por la referencia comercial."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-004",
+          "title": "Validar la integridad y reproducibilidad de la migración",
+          "description": "Añadir una herramienta de validación que contraste el origen con la base generada y documente recuentos, relaciones y rutas.",
+          "areas": [
+            "Base de datos",
+            "Pruebas"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-002",
+            "HU-003"
+          ],
+          "acceptanceCriteria": [
+            "La validación comprueba recuentos de inmuebles, estados, categorías, características e imágenes frente a las relaciones de origen seleccionadas.",
+            "La validación detecta claves foráneas rotas, mapeos de origen sin destino, destinos sin origen y duplicados introducidos por la migración.",
+            "La validación verifica las rutas calculadas de imagen según las reglas de PrestaShop y documenta por separado los diez archivos que faltan localmente, cero JPG numéricos sin relación, según el recuento actual y los nueve inmuebles sin vínculo de imagen.",
+            "La validación registra las incidencias conocidas y no interpreta ni corrige por sí misma discrepancias humanas.",
+            "Los scripts de creación, migración y validación permiten reproducir el resultado desde una copia limpia del destino."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-005",
+          "title": "Demostrar la búsqueda web de la ref. 13302 frente a la base",
+          "description": "Automatizar con Playwright la búsqueda de la referencia aprobada en el entorno web definido en DESIGN y comprobar que la ficha encontrada corresponde al registro SQLite mapeado desde el producto 456.",
+          "areas": [
+            "Frontal",
+            "Integración",
+            "Pruebas"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-002",
+            "HU-003",
+            "HU-004"
+          ],
+          "acceptanceCriteria": [
+            "Playwright está instalado como dependencia de desarrollo local en el proyecto web acordado en DESIGN; no se instala globalmente.",
+            "Playwright introduce la referencia 13302 en el buscador de la web definida en DESIGN y abre la ficha resultante.",
+            "La prueba resuelve ps_product 456 mediante migration_source_map y muestra el registro SQLite/Datasette cuyo properties.id corresponde a ese mapeo.",
+            "La prueba compara referencia y campos originales acordados; no exige que la operación normalizada contradiga los valores de origen ni oculta la discrepancia registrada.",
+            "Un solo vídeo continuo muestra la búsqueda, la ficha web y el registro correspondiente de la base; se guardan también las capturas acordadas en la carpeta de evidencias del intent.",
+            "La prueba usa el entorno y la ruta concretados en DESIGN; si no existe un buscador comprobable o no se puede demostrar la correspondencia, informa el bloqueo sin fabricar evidencia."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-006",
+          "title": "Publicar la base migrada en Datasette para su revisión",
+          "description": "Actualizar el arranque local de la base y Datasette para abrir la SQLite generada y permitir revisar las tablas y relaciones aprobadas.",
+          "areas": [
+            "Base de datos",
+            "Integración"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-001",
+            "HU-002",
+            "HU-004"
+          ],
+          "acceptanceCriteria": [
+            "El comando documentado inicia Datasette sobre la base migrada en el puerto local configurado.",
+            "Datasette permite inspeccionar las siete tablas, la ficha de ref. 13302, sus relaciones y las incidencias sin exponer datos ajenos al catálogo.",
+            "El proceso no reinicializa ni vacía una base migrada al iniciar el visor."
+          ]
+        }
+      ]
+    }
+  ]
+}

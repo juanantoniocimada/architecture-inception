@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI-DLC technical quality review",
+  "type": "object",
+  "required": ["status", "reviewScope", "reviewedFiles", "summary", "functions"],
+  "properties": {
+    "status": { "type": "string", "minLength": 1 },
+    "reviewScope": { "type": "array" },
+    "reviewedFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "sha256"],
+        "properties": {
+          "file": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["total", "high", "attention"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "high": { "type": "integer", "minimum": 0 },
+        "attention": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "functions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "file", "status"],
+        "properties": {
+          "name": { "type": "string" },
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 1 },
+          "complexity": { "type": "number", "minimum": 0 },
+          "cognitiveComplexity": { "type": "number", "minimum": 0 },
+          "lines": { "type": "integer", "minimum": 0 },
+          "parameters": { "type": "integer", "minimum": 0 },
+          "returns": { "type": "integer", "minimum": 0 },
+          "maxNesting": { "type": "integer", "minimum": 0 },
+          "calls": { "type": "integer", "minimum": 0 },
+          "status": { "type": "string" },
+          "snippet": { "type": "string" },
+          "code": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

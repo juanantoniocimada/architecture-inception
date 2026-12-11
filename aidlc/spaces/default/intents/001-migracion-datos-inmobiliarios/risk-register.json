@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "risks": [
+    {
+      "id": "RISK-001",
+      "title": "Discrepancias entre datos de origen",
+      "description": "Hay discrepancias entre categorías y título/slug en 6 productos categoría frente a título/slug y en 1 caso título frente a slug (producto 155/ref. 1466); entre texto corto y características estructuradas en dormitorios (4 diferencias numéricas, una es el error humano confirmado de ref. 533) y baños (7 diferencias claras); además hay 2 casos ambiguos de “1 baño y 1 aseo” frente a característica 2 y un dormitorio estructurado sin mención en texto. Los casos e instrucciones están en discrepancias.md.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Mantener las fuentes originales por separado y sin corregir. Dejar operation en NULL en los siete conflictos y no asignar valores normalizados cuando otras fuentes discrepen o sean ambiguas; seguir las instrucciones ordenadas del informe descargable.",
+      "source": "chicoind_ideal.sql: ps_category_product, ps_category_lang, ps_product_lang, ps_feature_product, ps_feature_lang y ps_feature_value_lang. Detalle: discrepancias.md.",
+      "reportFile": "discrepancias.md"
+    },
+    {
+      "id": "RISK-002",
+      "title": "Relaciones huérfanas sin inmueble de origen",
+      "description": "El dump contiene relaciones de categoría y características para los IDs de producto 587 y 618, que no tienen fila correspondiente en ps_product. No hay evidencia suficiente para identificar un inmueble al que reasignarlas.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Conservar las filas y sus IDs de origen en el registro de incidencias de migración, identificando el tipo de relación, sin adjuntarlas a otro inmueble ni descartarlas. Implementar y validar este registro en la fase de migración.",
+      "source": "Dump chicoind_ideal.sql: relaciones de categoría y características de producto para IDs 587 y 618; decisión DEC-008."
+    },
+    {
+      "id": "RISK-003",
+      "title": "El precio cero puede interpretarse como vivienda gratuita",
+      "description": "En 294 productos el campo de precio de origen vale 0. El dump no permite saber si significa precio cero real, dato no informado u otra condición; una interpretación automática podría alterar el significado de los datos.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Copiar 0 literalmente y conservar la procedencia. No convertirlo a NULL ni presentarlo como gratuito; documentar que su significado comercial queda sin verificar.",
+      "source": "Recuento del dump chicoind_ideal.sql: 294 productos con precio de origen igual a cero; decisión DEC-009."
+    },
+    {
+      "id": "RISK-004",
+      "title": "La ruta original de algunas imágenes no está presente en la copia local",
+      "description": "Diez vínculos de imagen del dump apuntan a rutas cuyo JPG no se encuentra en la copia local de ideal-casa-source. El usuario confirma que la migración es una copia fiel y que se confía en la ruta registrada en el origen; la ausencia del archivo en esta copia no invalida ni deja pendiente el vínculo.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ACEPTADO",
+      "mitigation": "Conservar id_image, relación con el inmueble y ruta original del origen exactamente, aunque el archivo no esté presente en el directorio copiado. No buscar sustitutos ni marcar la relación como pendiente. Documentar la ausencia local como dato de disponibilidad de archivo, separado de la validez del vínculo de origen.",
+      "source": "Dump chicoind_ideal.sql, comprobación local de ideal-casa-source y decisión del usuario registrada en audit.md."
+    }
+  ]
+}

@@ -4,8 +4,11 @@
   "scripts": {
     "ng": "ng",
     "intents": "node scripts/generate-intents.mjs",
+    "analyze:backend-intent-002": "node scripts/analyze-backend-intent.mjs",
+    "intent-engine": "node ../engine/intent-engine.mjs",
+    "intent-engine:evaluate": "node --test ../engine/engine.test.mjs",
     "prestart": "npm run intents",
-    "start": "ng serve --port 4301",
+    "start": "node scripts/start-dashboard.mjs",
     "prebuild": "npm run intents",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
@@ -25,6 +28,8 @@
   },
   "private": true,
   "dependencies": {
+    "ajv": "^8.18.0",
+    "ajv-formats": "^3.0.1",
     "@angular/common": "^20.3.0",
     "@angular/compiler": "^20.3.0",
     "@angular/core": "^20.3.0",

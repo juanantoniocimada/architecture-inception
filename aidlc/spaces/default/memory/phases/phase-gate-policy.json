@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "phases": [
+    { "phase": "DISCOVERY", "requiredArtifacts": ["audit.md"], "checks": [{ "id": "problem-and-evidence", "description": "El problema y la evidencia inicial están documentados." }] },
+    { "phase": "INTENT", "requiredArtifacts": ["intent.md"], "checks": [{ "id": "intent-context-scope", "description": "Objetivo, contexto, alcance y preguntas abiertas están documentados." }] },
+    { "phase": "SPECIFICATION", "requiredArtifacts": ["intent.md", "backlog.json", "traceability.json"], "checks": [{ "id": "acceptance-and-backlog", "description": "Criterios comprobables y backlog están definidos y validados." }] },
+    { "phase": "DESIGN", "requiredArtifacts": ["technical-design.md"], "checks": [{ "id": "technical-design", "description": "La solución técnica acordada está documentada." }] },
+    { "phase": "CONSTRUCTION", "requiredArtifacts": ["backlog.json"], "checks": [{ "id": "implementation", "description": "Las tareas acordadas están implementadas o tienen un bloqueo explícito." }] },
+    { "phase": "TECHNICAL_REVIEW", "requiredArtifacts": ["quality-review.json"], "checks": [{ "id": "quality-review", "description": "La revisión técnica está documentada con resultados observados." }] },
+    { "phase": "BUSINESS_VALIDATION", "requiredArtifacts": ["traceability.json"], "checks": [{ "id": "business-validation", "description": "Los criterios funcionales tienen resultado y evidencia." }] },
+    { "phase": "OUTCOME_REVIEW", "requiredArtifacts": ["outcome-review.md"], "checks": [{ "id": "outcome-review", "description": "Resultado, métricas disponibles y pendientes están documentados." }] }
+  ]
+}

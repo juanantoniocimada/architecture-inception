@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI-DLC projected intent state",
+  "type": "object",
+  "required": ["version", "intentId", "phase", "status", "sequence", "updatedAt"],
+  "properties": {
+    "version": { "const": 1 },
+    "intentId": { "type": "string", "minLength": 1 },
+    "phase": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["ACTIVE", "BLOCKED", "COMPLETED", "CANCELLED"] },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "sourceEvent": { "type": "string" }
+  },
+  "additionalProperties": false
+}

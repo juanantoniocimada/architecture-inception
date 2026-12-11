@@ -47,8 +47,9 @@ Registrar aprendizaje, métricas y próximos intents.
   explícita.
 - Cada transición se registra en el audit del intent con fase anterior, fase
   siguiente, actor, fecha y preguntas del usuario.
-- El chat auditado contiene únicamente mensajes del usuario; las respuestas de
-  la IA no se copian al audit del intent.
+- El audit del intent conserva la conversación entre el usuario y el asistente,
+  incluidas preguntas, respuestas y decisiones relevantes. No inventes mensajes
+  ni métricas de runtime.
 - La ausencia de información en un intent se muestra como pendiente, no se
   completa con suposiciones.
 - El estado de una transición no se considera persistente en Git hasta que una

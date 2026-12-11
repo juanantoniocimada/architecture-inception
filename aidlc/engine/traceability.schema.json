@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI-DLC acceptance traceability",
+  "type": "object",
+  "required": ["version", "links"],
+  "properties": {
+    "version": { "const": 1 },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "backlogItemIds", "evidenceFiles"],
+        "properties": {
+          "criterion": { "type": "string", "minLength": 1 },
+          "backlogItemIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "codeFiles": { "type": "array", "items": { "type": "string" } },
+          "evidenceFiles": { "type": "array", "items": { "type": "string" } },
+          "verification": { "enum": ["PENDING", "PASS", "BLOCKED"] }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
