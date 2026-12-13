@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "phase": "CONSTRUCTION",
+  "items": [
+    {
+      "type": "EPICA",
+      "id": "ADMIN-EPIC-001",
+      "title": "Base del panel de administración",
+      "description": "Preparar la estructura Angular del panel, su navegación, el resumen del catálogo y la separación entre interfaz y acceso a datos.",
+      "areas": [
+        "ideal-casa-admin",
+        "Interfaz Angular"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "ADMIN-001",
+          "title": "Dashboard y navegación inicial",
+          "description": "Construir la pantalla inicial del panel con un resumen del catálogo y la navegación lateral entre las secciones acordadas.",
+          "areas": [
+            "ideal-casa-admin/src/app",
+            "Interfaz Angular"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "El panel muestra un dashboard con un resumen del catálogo.",
+            "La navegación lateral permite acceder a las secciones acordadas sin recargar la aplicación."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "ADMIN-002",
+          "title": "Capa de acceso a datos y datos simulados",
+          "description": "Separar los componentes de interfaz del acceso a la API y encapsular los datos simulados para capacidades sin endpoint disponible.",
+          "areas": [
+            "ideal-casa-admin/src/app",
+            "Acceso a datos"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Los componentes de interfaz no invocan directamente los endpoints; consumen servicios o adaptadores de datos.",
+            "Los datos simulados se usan solo cuando no existe endpoint y se identifican como simulados en la interfaz."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "ADMIN-003",
+          "title": "Diseño responsive y componentes de interfaz",
+          "description": "Aplicar un diseño moderno, limpio y funcional con componentes reutilizables adaptables a escritorio y móvil.",
+          "areas": [
+            "ideal-casa-admin/src/app",
+            "Estilos"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "La interfaz es usable en escritorio y móvil.",
+            "Los componentes visuales comparten estilos y patrones consistentes."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "ADMIN-EPIC-002",
+      "title": "Gestión de inmuebles",
+      "description": "Consultar, filtrar, crear y editar inmuebles, cambiar su estado y sus descripciones, y desactivarlos de forma reversible.",
+      "areas": [
+        "ideal-casa-admin",
+        "API administrativa de inmuebles"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "ADMIN-010",
+          "title": "Tabla paginada con búsqueda y filtros",
+          "description": "Construir la tabla de inmuebles con paginación, búsqueda y filtros por referencia, localidad, tipo, operación y estado.",
+          "areas": [
+            "ideal-casa-admin/src/app",
+            "GET /api/v1/admin/properties"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "La tabla muestra el listado administrativo y permite paginar.",
+            "La búsqueda y los filtros por referencia, localidad, tipo, operación y estado actualizan los resultados.",
+            "La tabla incluye los inmuebles inactivos cuando el filtro de estado lo solicita."
+          ],
+          "dependsOn": [
+            "ADMIN-002"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "ADMIN-011",
+          "title": "Detalle del inmueble",
+          "description": "Mostrar los datos administrativos del inmueble seleccionado a partir del endpoint de detalle.",
+          "areas": [
+            "ideal-casa-admin/src/app",
+            "GET /api/v1/admin/properties/:id"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "El detalle muestra los datos disponibles del inmueble seleccionado.",
+            "Desde el detalle se puede volver al listado conservando el contexto de navegación."
+          ],
+          "dependsOn": [
+            "ADMIN-010"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "ADMIN-012",
+          "title": "Alta y edición de inmuebles",
+          "description": "Implementar el formulario de alta y edición como primer ejemplo de formulario administrativo, validando los campos antes de enviar.",
+          "areas": [
+            "ideal-casa-admin/src/app",
+            "POST/PATCH /api/v1/admin/properties"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "El formulario permite crear y editar inmuebles usando los endpoints administrativos existentes.",
+            "Los campos obligatorios se validan antes de enviar la petición.",
+            "Los errores de la API se muestran al usuario sin perder los datos introducidos."
+          ],
+          "dependsOn": [
+            "ADMIN-002"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "ADMIN-013",
+          "title": "Estado, descripciones y desactivación reversible",
+          "description": "Permitir cambiar el estado de publicación, editar descripciones y desactivar inmuebles mediante PATCH para ocultarlos del frontal.",
+          "areas": [
+            "ideal-casa-admin/src/app",
+            "PATCH /api/v1/admin/properties",
+            "Frontal público"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "El cambio de estado de publicación y la edición de descripciones se reflejan en el frontal público.",
+            "La acción «Eliminar inmueble» desactiva el inmueble mediante PATCH y permite reactivarlo.",
+            "No se ofrece ni se invoca borrado definitivo de inmuebles."
+          ],
+          "dependsOn": [
+            "ADMIN-011",
+            "ADMIN-012"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "ADMIN-EPIC-003",
+      "title": "Gestión de imágenes",
+      "description": "Subir, ordenar, marcar como portada y eliminar imágenes de un inmueble mediante los endpoints administrativos existentes.",
+      "areas": [
+        "ideal-casa-admin",
+        "API administrativa de imágenes"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "ADMIN-020",
+          "title": "Gestión de imágenes del inmueble",
+          "description": "Implementar la subida, el cambio de orden, la selección de portada y la eliminación de imágenes desde el detalle del inmueble.",
+          "areas": [
+            "ideal-casa-admin/src/app",
+            "POST/PATCH/DELETE /api/v1/admin/properties/:propertyId/images"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "La subida de imágenes usa el endpoint administrativo existente.",
+            "El orden y la imagen de portada se pueden cambiar mediante los endpoints existentes.",
+            "La eliminación de imágenes usa el endpoint existente y actualiza la vista del inmueble."
+          ],
+          "dependsOn": [
+            "ADMIN-011"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "ADMIN-EPIC-004",
+      "title": "Configuración del frontal público",
+      "description": "Gestionar definiciones de filtros dinámicos y secciones de portada mediante los endpoints administrativos existentes.",
+      "areas": [
+        "ideal-casa-admin",
+        "API administrativa de filtros y secciones"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "ADMIN-030",
+          "title": "Gestión de filtros dinámicos",
+          "description": "Permitir consultar, crear y modificar definiciones de filtros y comprobar su efecto en el frontal público.",
+          "areas": [
+            "ideal-casa-admin/src/app",
+            "GET/POST/PATCH /api/v1/admin/filters",
+            "Frontal público"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "La gestión de filtros usa los endpoints administrativos disponibles.",
+            "Los cambios en las definiciones se comprueban en el frontal público."
+          ],
+          "dependsOn": [
+            "ADMIN-002"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "ADMIN-031",
+          "title": "Gestión de secciones de portada",
+          "description": "Permitir consultar, crear y modificar las secciones de portada del frontal público mediante los endpoints administrativos.",
+          "areas": [
+            "ideal-casa-admin/src/app",
+            "GET/POST/PATCH /api/v1/admin/home-sections"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "La gestión de secciones de portada usa los endpoints administrativos existentes.",
+            "La publicación y el orden de las secciones se pueden modificar desde el panel."
+          ],
+          "dependsOn": [
+            "ADMIN-002"
+          ]
+        }
+      ]
+    }
+  ]
+}

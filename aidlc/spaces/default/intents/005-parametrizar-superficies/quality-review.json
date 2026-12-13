@@ -1,0 +1,120 @@
+{
+  "status": "REVIEWED",
+  "reviewScope": [
+    "Revisión técnica del módulo nuevo del Intent 005: ideal-casa-database/scripts/extract_areas.py (extract_sqm, target_field, populate_areas, main) y su integración en migrate.py.",
+    "Inventario determinista de complejidad ciclomática mediante AST de Python sobre extract_areas.py: líneas, parámetros, retornos, anidamiento máximo y llamadas por función.",
+    "Umbrales del indicador: ALTA (>20), ATENCION (>10), OK (<=10). Es una señal de mantenimiento, no una prueba semántica, de seguridad o de comportamiento.",
+    "Verificación funcional registrada en construccion-evidencia.md: 9 casos de extract_sqm, ejecución sobre los 447 inmuebles, hash de textos originales idéntico y capturas Datasette.",
+    "La integración en migrate.py se verificó por compilación (py_compile) y revisión de código; no se ejecutó una migración completa, fuera del alcance acordado (poblar la SQLite ya migrada sin remigrar)."
+  ],
+  "reviewedFiles": [
+    {
+      "file": "ideal-casa-database/scripts/extract_areas.py",
+      "sha256": "20a068c004b49c6ce00c86bf7e04a8bd040103144caf273b7fb20abb892254f6"
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "high": 0,
+    "attention": 0,
+    "reviewedFiles": 1,
+    "maxComplexity": 4
+  },
+  "findings": [
+    {
+      "id": "Q-005-01",
+      "severity": "INFO",
+      "status": "OBSERVED",
+      "description": "El inmueble 447 (casa) contiene dos superficies en el mismo texto corto («Casa de 78 M², parcela de 3.500 m2») y también en la descripción. Con la regla de valor único inequívoco queda sin rellenar y documentado en extraction-report.md, en lugar de asignar un valor posiblemente erróneo. Un parseo dual construida/parcela queda como posible intent de seguimiento."
+    },
+    {
+      "id": "Q-005-02",
+      "severity": "INFO",
+      "status": "OBSERVED",
+      "description": "extract_sqm rechaza valores decimales con coma (p. ej. «65,5 M²» → None) mediante el lookbehind (?<![\\d.,]); es intencionado para no inventar un entero a partir de un decimal. No hay casos decimales en los 447 textos actuales."
+    },
+    {
+      "id": "Q-005-03",
+      "severity": "INFO",
+      "status": "OBSERVED",
+      "description": "Si property_type es NULL (tipos ambiguos en la migración), target_field aplica built_area_m2 por defecto. En la base actual no hay ningún property_type NULL (los 10 tipos suman 447), así que el caso no se presenta."
+    },
+    {
+      "id": "Q-005-04",
+      "severity": "INFO",
+      "status": "OBSERVED",
+      "description": "La integración en migrate.py (import + llamada antes del commit + conteos en migration-report.json) no se ejercitó con una migración completa: el alcance acordado fue poblar la SQLite ya migrada ejecutando el script en modo independiente. La integración se verificó con py_compile y revisión del punto de llamada; la lógica ejecutada es la misma función populate_areas."
+    },
+    {
+      "id": "Q-005-05",
+      "severity": "INFO",
+      "status": "OBSERVED",
+      "description": "No existe suite de pruebas automatizada para extract_areas.py. La verificación consistió en 9 casos ad hoc de extract_sqm, la ejecución completa sobre los 447 inmuebles, la igualdad del hash de textos originales y las capturas de Datasette. Se recomienda añadir pruebas unitarias si el script evoluciona."
+    }
+  ],
+  "reviewNotes": [
+    "La revisión combina inspección de código, inventario AST determinista y las comprobaciones registradas en construccion-evidencia.md, extraction-report.md y visual-evidence.md.",
+    "Las 4 funciones están en OK (complejidad máxima 4, muy por debajo del umbral de atención >10); el anidamiento máximo es 2 (populate_areas).",
+    "Los textos originales no se modifican: populate_areas solo actualiza built_area_m2/plot_area_m2 y el hash SHA-256 de los textos es idéntico antes y después.",
+    "El nombre de columna en el UPDATE procede de constantes del módulo (terreno/resto), nunca de datos de entrada.",
+    "quality-review.json y el análisis publicado en el dashboard proceden del mismo código (extract_areas.py, sha256 20a068c0…) y comparten funciones, métricas y estados."
+  ],
+  "functions": [
+    {
+      "name": "extract_sqm",
+      "file": "ideal-casa-database/scripts/extract_areas.py",
+      "line": 18,
+      "complexity": 3,
+      "lines": 10,
+      "parameters": 1,
+      "returns": 3,
+      "maxNesting": 1,
+      "calls": 10,
+      "status": "OK",
+      "snippet": "def extract_sqm(text):\n    \"\"\"Devuelve los m² como int si el texto contiene un único valor distinto; si no, None.\"\"\"\n    if not text:\n        return None\n    clean = TAG_RE.sub(\" \", html.unescape(str(text)))\n    values = {int(m.group(1).replace(\".\", \"\")) for m in AREA_RE.finditer(clean)}\n    values.discard(0)\n    if len(values) != 1:\n        return None\n    return values.pop()",
+      "code": "def extract_sqm(text):\n    \"\"\"Devuelve los m² como int si el texto contiene un único valor distinto; si no, None.\"\"\"\n    if not text:\n        return None\n    clean = TAG_RE.sub(\" \", html.unescape(str(text)))\n    values = {int(m.group(1).replace(\".\", \"\")) for m in AREA_RE.finditer(clean)}\n    values.discard(0)\n    if len(values) != 1:\n        return None\n    return values.pop()"
+    },
+    {
+      "name": "target_field",
+      "file": "ideal-casa-database/scripts/extract_areas.py",
+      "line": 30,
+      "complexity": 2,
+      "lines": 3,
+      "parameters": 1,
+      "returns": 1,
+      "maxNesting": 0,
+      "calls": 0,
+      "status": "OK",
+      "snippet": "def target_field(property_type):\n    \"\"\"Los terrenos guardan superficie de parcela; el resto, construida.\"\"\"\n    return \"plot_area_m2\" if property_type == \"terreno\" else \"built_area_m2\"",
+      "code": "def target_field(property_type):\n    \"\"\"Los terrenos guardan superficie de parcela; el resto, construida.\"\"\"\n    return \"plot_area_m2\" if property_type == \"terreno\" else \"built_area_m2\""
+    },
+    {
+      "name": "populate_areas",
+      "file": "ideal-casa-database/scripts/extract_areas.py",
+      "line": 35,
+      "complexity": 4,
+      "lines": 29,
+      "parameters": 1,
+      "returns": 1,
+      "maxNesting": 2,
+      "calls": 8,
+      "status": "OK",
+      "snippet": "def populate_areas(conn):\n    \"\"\"Rellena built_area_m2 / plot_area_m2 desde los textos. No hace commit.\n\n    Fuente principal: short_description_original (título visible). Respaldo:\n    description_original, solo si el título no aporta un valor inequívoco.\n    Nunca modifica los textos originales. Devuelve el informe de extracción.\n    \"\"\"\n    rows = conn.execute(\n        \"SELECT id, property_type, short_description_original, description_original \"\n        \"FROM properties ORDER BY id\"\n    ).fetchall()\n    report = {\"total\": len(rows), \"built_area_m2\": 0, \"plot_area_m2\": 0, \"not_extracted\": []}\n    for pid, ptype, short, desc in rows:\n        value = extract_sqm(short)\n        source = \"short_description_original\"\n        if value is None:\n            value = extract_sqm(desc)\n            source = \"description_original\"\n        if value is None:\n            report[\"not_extracted\"].append({\n                \"id\": pid,\n                \"source\": source,\n                \"reason\": \"sin superficie inequívoca en el título ni en la descripción\",\n            })\n            continue\n        field = target_field(ptype)\n        conn.execute(f\"UPDATE properties SET {field} = ? WHERE id = ?\", (value, pid))\n        report[field] += 1\n    return report",
+      "code": "def populate_areas(conn):\n    \"\"\"Rellena built_area_m2 / plot_area_m2 desde los textos. No hace commit.\n\n    Fuente principal: short_description_original (título visible). Respaldo:\n    description_original, solo si el título no aporta un valor inequívoco.\n    Nunca modifica los textos originales. Devuelve el informe de extracción.\n    \"\"\"\n    rows = conn.execute(\n        \"SELECT id, property_type, short_description_original, description_original \"\n        \"FROM properties ORDER BY id\"\n    ).fetchall()\n    report = {\"total\": len(rows), \"built_area_m2\": 0, \"plot_area_m2\": 0, \"not_extracted\": []}\n    for pid, ptype, short, desc in rows:\n        value = extract_sqm(short)\n        source = \"short_description_original\"\n        if value is None:\n            value = extract_sqm(desc)\n            source = \"description_original\"\n        if value is None:\n            report[\"not_extracted\"].append({\n                \"id\": pid,\n                \"source\": source,\n                \"reason\": \"sin superficie inequívoca en el título ni en la descripción\",\n            })\n            continue\n        field = target_field(ptype)\n        conn.execute(f\"UPDATE properties SET {field} = ? WHERE id = ?\", (value, pid))\n        report[field] += 1\n    return report"
+    },
+    {
+      "name": "main",
+      "file": "ideal-casa-database/scripts/extract_areas.py",
+      "line": 66,
+      "complexity": 2,
+      "lines": 14,
+      "parameters": 0,
+      "returns": 0,
+      "maxNesting": 1,
+      "calls": 12,
+      "status": "OK",
+      "snippet": "def main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"--database\", type=Path, default=DEFAULT_DB)\n    parser.add_argument(\"--report\", type=Path, default=None, help=\"escribir el informe JSON en esta ruta\")\n    args = parser.parse_args()\n    conn = sqlite3.connect(args.database)\n    try:\n        report = populate_areas(conn)\n        conn.commit()\n    finally:\n        conn.close()\n    if args.report:\n        args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + \"\\n\", encoding=\"utf-8\")\n    print(json.dumps(report, ensure_ascii=False, indent=2))",
+      "code": "def main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"--database\", type=Path, default=DEFAULT_DB)\n    parser.add_argument(\"--report\", type=Path, default=None, help=\"escribir el informe JSON en esta ruta\")\n    args = parser.parse_args()\n    conn = sqlite3.connect(args.database)\n    try:\n        report = populate_areas(conn)\n        conn.commit()\n    finally:\n        conn.close()\n    if args.report:\n        args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + \"\\n\", encoding=\"utf-8\")\n    print(json.dumps(report, ensure_ascii=False, indent=2))"
+    }
+  ]
+}

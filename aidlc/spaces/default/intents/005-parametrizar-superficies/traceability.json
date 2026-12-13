@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "Existe un script reproducible que extrae la superficie y rellena el campo correspondiente.",
+      "backlogItemIds": [
+        "SUP-001",
+        "SUP-002"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "Los 447 inmuebles con M² en el título tienen el campo destino rellenado; los casos no extraíbles quedan documentados.",
+      "backlogItemIds": [
+        "SUP-003"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "extraction-report.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "Los textos originales no han cambiado.",
+      "backlogItemIds": [
+        "SUP-003"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "extraction-report.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "`migrate.py` invoca la lógica de extracción para futuras reproducciones.",
+      "backlogItemIds": [
+        "SUP-002"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "La validación deja evidencia de conteos y resultados.",
+      "backlogItemIds": [
+        "SUP-003"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "extraction-report.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "**Evidencia posterior a CONSTRUCTION**: entregar un vídeo o una captura de pantalla verificable que muestre **ambas** cosas: la fila de la base de datos con el campo de superficie relleno y el título del inmueble con sus metros cuadrados. Cuanta más integridad de datos demuestre, mejor (conteos, valores extraídos, textos originales sin cambios, terrenos en `plot_area_m2`, etc.).",
+      "backlogItemIds": [
+        "SUP-004"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "visual-evidence.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    }
+  ]
+}

@@ -141,7 +141,7 @@ saltar fases ni dar por confirmadas decisiones que no lo estén.
 5. Continuar con otros intents según las prioridades que se acuerden.
 
 El ciclo completo y sus reglas están en
-[intent-lifecycle.md](./phases/intent-lifecycle.md) y
+[intent-motor-prompt.md](./intent-motor-prompt.md) y
 [construction.md](./phases/construction.md). Las transiciones requieren
 confirmación explícita del usuario. Las pruebas y la verificación visual
 requieren también su autorización, según las reglas de construcción.

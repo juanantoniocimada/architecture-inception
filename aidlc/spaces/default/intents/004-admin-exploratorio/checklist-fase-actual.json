@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "phase": "BUSINESS_VALIDATION",
+  "checks": [
+    {
+      "id": "business-validation",
+      "description": "Los criterios funcionales tienen resultado y evidencia.",
+      "status": "PASS",
+      "evidence": "file:business-validation-evidence.md"
+    }
+  ]
+}

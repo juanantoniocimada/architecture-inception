@@ -4,37 +4,37 @@
     {
       "criterion": "Se pueden consultar mediante GET secciones del home, categorías, búsqueda y fichas con respuestas consistentes.",
       "backlogItemIds": ["HU-001", "HU-002", "HU-003", "HU-004"],
-      "evidenceFiles": ["business-validation.md"],
+      "evidenceFiles": ["validacion-negocio-evidencia.md"],
       "verification": "PASS"
     },
     {
       "criterion": "Los filtros disponibles proceden de datos reales; se documenta su cobertura y los casos ambiguos no se presentan como fiables.",
       "backlogItemIds": ["HU-003"],
-      "evidenceFiles": ["filter-coverage.md", "business-validation.md"],
+      "evidenceFiles": ["filter-coverage.md", "validacion-negocio-evidencia.md"],
       "verification": "PASS"
     },
     {
       "criterion": "Los filtros combinables aplican a cualquier listado, también a las secciones gestionadas por el administrador.",
       "backlogItemIds": ["HU-003", "HU-004", "HU-007"],
-      "evidenceFiles": ["business-validation.md"],
+      "evidenceFiles": ["validacion-negocio-evidencia.md"],
       "verification": "PASS"
     },
     {
       "criterion": "Cada sección puede crearse/configurarse, ordenarse, modificarse y publicarse/retirarse desde operaciones de administración sin cambio de código, sujeto a las reglas y permisos acordados.",
       "backlogItemIds": ["HU-007"],
-      "evidenceFiles": ["business-validation.md"],
+      "evidenceFiles": ["validacion-negocio-evidencia.md"],
       "verification": "PASS"
     },
     {
       "criterion": "Los resultados incluyen datos inmobiliarios y relaciones verificables, con paginación y ordenación validadas.",
       "backlogItemIds": ["HU-002", "HU-003", "HU-005", "HU-006"],
-      "evidenceFiles": ["business-validation.md"],
+      "evidenceFiles": ["validacion-negocio-evidencia.md"],
       "verification": "PASS"
     },
     {
       "criterion": "El detalle de la ref. 13302 se abre mediante el endpoint acordado y queda ligado a la URL pública indicada, `ps_product.id_product=456` y `properties.id=308`.",
       "backlogItemIds": ["HU-002", "HU-008"],
-      "evidenceFiles": ["web-reference-analysis.md", "audit.md", "business-validation.md"],
+      "evidenceFiles": ["web-reference-analysis.md", "audit.md", "validacion-negocio-evidencia.md"],
       "verification": "PASS"
     },
     {

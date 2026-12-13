@@ -1,0 +1,26 @@
+{
+  "viewport": { "width": 1440, "height": 900 },
+  "criteria": [
+    {
+      "id": "legacy-property-13302",
+      "application": "Web pública Ideal Casa",
+      "route": "http://www.ideal-casa.es/venta-piso-ronda-13302.html",
+      "expected": "Abrir la ficha pública de la referencia 13302 antes de consultar su detalle en la API.",
+      "evidence": ["13302-ficha-publica.png", "13302-endpoint-regression.webm"]
+    },
+    {
+      "id": "backend-property-308",
+      "application": "API NestJS Ideal Casa",
+      "route": "http://127.0.0.1:3018/api/v1/properties/308",
+      "expected": "HTTP 200 con id 308, reference 13302 y las imágenes relacionadas.",
+      "evidence": ["13302-endpoint-properties-308.png", "13302-endpoint-regression.webm"]
+    },
+    {
+      "id": "source-target-mapping",
+      "application": "Trazabilidad de migración",
+      "route": "ps_product.id_product=456 → properties.id=308",
+      "expected": "El registro destino conserva reference 13302 y coincide con la ficha pública.",
+      "evidence": ["web-reference-analysis.md", "validacion-negocio-evidencia.md"]
+    }
+  ]
+}

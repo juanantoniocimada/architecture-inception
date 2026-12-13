@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  motor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: aidlc/engine/package-lock.json
+      - name: Instalar dependencias del motor
+        working-directory: aidlc/engine
+        run: npm ci
+      - name: Tests del motor
+        working-directory: aidlc/engine
+        run: npm test
+      - name: Typecheck (JSDoc + checkJs)
+        working-directory: aidlc/engine
+        run: npm run typecheck
+      - name: Validate de los intents
+        run: |
+          for d in aidlc/spaces/default/intents/*/; do
+            echo "== $d"
+            node aidlc/engine/intent-engine.mjs validate "$d"
+          done
+      - name: Generar dashboard (smoke)
+        working-directory: aidlc/dashboard
+        run: |
+          npm ci
+          npm run intents

@@ -1,4 +1,7 @@
-# Backend inmobiliario de Ideal Casa
+# Intent 002 — Backend inmobiliario de Ideal Casa
+
+> **Áreas:** Back
+> **Vídeo final obligatorio:** true
 
 ## Objetivo
 
@@ -28,7 +31,7 @@ La API debe ofrecer respuestas adecuadas para las tarjetas y fichas web, incluye
 
 La evidencia de endpoint debe usar exactamente el inmueble de las evidencias del intent de migración: referencia 13302, URL pública `http://www.ideal-casa.es/venta-piso-ronda-13302.html`, producto origen 456 y `properties.id=308`. Debe comprobarse el endpoint de detalle y mostrar la relación entre URL, referencia y registro. Si no se puede recuperar o abrir el endpoint, declarar la limitación sin simular evidencia.
 
-**Vídeo final obligatorio: true.** Grabar con Playwright una sesión que abra la ficha pública de la referencia 13302 y después `GET /api/v1/properties/308`; guardar capturas PNG de ambas vistas y el vídeo WebM en `aidlc/artifacts/visual-check/002/`. Confirmar en la respuesta HTTP que `id=308`, `reference=13302` y que devuelve imágenes. No declarar esta evidencia completa si falta el vídeo o alguna captura.
+**Vídeo final obligatorio: true.** Grabar con Playwright una sesión que abra la ficha pública de la referencia 13302 y después `GET /api/v1/properties/308`; guardar capturas PNG de ambas vistas y el vídeo WebM en `visual-evidence/` dentro de este intent. Confirmar en la respuesta HTTP que `id=308`, `reference=13302` y que devuelve imágenes. No declarar esta evidencia completa si falta el vídeo o alguna captura.
 
 No se deben cambiar los datos ni el esquema antes de presentar la propuesta y recibir aprobación. Usar la tecnología de base de datos ya aprobada; si el destino no está decidido, presentar opciones y consultar antes de incorporarla.
 

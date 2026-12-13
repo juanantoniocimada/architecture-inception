@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "DEC-001",
+      "question": "El endpoint /api/v1/filters no devuelve límites de precio. ¿Para este prototipo prefieres un control deslizante de precio con límites calculados recorriendo los resultados de la API (más parecido a la referencia), o dos campos numéricos min/max (más sencillo y sin llamadas adicionales)?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#Preguntas pendientes",
+      "resolution": "Control deslizante de precio; calcular los límites mínimo y máximo recorriendo todas las páginas de resultados de la API para la categoría o búsqueda activa, sin valores fijos."
+    }
+  ]
+}

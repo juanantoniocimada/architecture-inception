@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "intentId": "001",
+  "phase": "OUTCOME_REVIEW",
+  "status": "ACTIVE",
+  "sequence": 1,
+  "updatedAt": "2026-12-13T00:39:06.111Z",
+  "sourceEvent": "intent.adopted"
+}

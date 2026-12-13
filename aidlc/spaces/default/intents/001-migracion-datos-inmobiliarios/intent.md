@@ -1,5 +1,8 @@
 # Intent 001 — Migración de datos inmobiliarios de PrestaShop
 
+> **Áreas:** Base de datos
+> **Vídeo final obligatorio:** true
+
 **Fase actual: OUTCOME_REVIEW (Revisión de resultados)**
 
 ## 1. Intención
@@ -52,7 +55,7 @@ Construir el esquema y migrar el catálogo con scripts reproducibles, trazabilid
 - **RISK-001 — tratamiento acordado**: conservar categoría, título/slug y descripciones originales. La operación normalizada queda `NULL` en los conflictos identificados (seis entre categoría y título/slug, más el caso título/slug de la ref. 1466); dormitorios/baños normalizados proceden de las características estructuradas mientras el texto original se conserva y el conflicto se registra.
 - ¿Qué campos inmobiliarios adicionales serían útiles en el futuro? No se incorporarán hasta tener aprobación explícita.
 - ¿SQLite es solo el destino local de desarrollo o también el destino de producción?
-- **Demostración aprobada**: búsqueda por ref. 13302, ficha web y fila de SQLite/Datasette coincidentes, mostradas en el mismo vídeo Playwright; los criterios están en `visual-verification.json`.
+- **Demostración aprobada**: búsqueda por ref. 13302, ficha web y fila de SQLite/Datasette coincidentes, mostradas en el mismo vídeo Playwright; los criterios están en `visual-evidence.json`.
 
 ## 7. Responsables y participantes
 - Solicitante y responsable de las decisiones de negocio: Juan Antonio Duran Ramirez.

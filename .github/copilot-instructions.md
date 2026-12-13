@@ -16,3 +16,9 @@ Para el ciclo `/intent`, aplica también el núcleo determinista descrito en
 `aidlc/engine/` y en `.github/prompts/intent.prompt.md`: valida artefactos,
 mantén el registro de eventos como fuente de verdad, no saltes fases y no
 registres aprobaciones en nombre del usuario.
+
+**Territorio generado — prohibido leerlo o editarlo:** `aidlc/dashboard/public/`,
+`aidlc/dashboard/dist/`, `aidlc/dashboard/.angular/`, `aidlc/dashboard/node_modules/`
+y `aidlc/engine/node_modules/`. Son salidas regenerables; la fuente canónica es
+`aidlc/spaces/default/intents/` (y la memoria del espacio). Tampoco recorras esas
+carpetas con búsquedas: están ignoradas por git a propósito.

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "DEC-001",
+      "question": "El endpoint admin de inmuebles no ofrece DELETE. ¿Al pulsar Eliminar debe usarse PATCH para desactivar y permitir reactivar, o quieres ampliar el backend para soportar borrado definitivo?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#Decisiones-pendientes",
+      "resolution": "Eliminar desactiva el inmueble mediante PATCH de estado para ocultarlo del frontal y permitir su reactivación; no se añade borrado definitivo."
+    },
+    {
+      "id": "DEC-002",
+      "question": "¿Incluimos una sección para gestionar las secciones de portada del frontend público? El backend actual la soporta, pero el prompt admin no la menciona.",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#Decisiones-pendientes",
+      "resolution": "Incluir en el panel gestión de secciones de portada mediante los endpoints administrativos existentes."
+    }
+  ]
+}

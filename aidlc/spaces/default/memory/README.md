@@ -2,16 +2,15 @@
 
 Esta carpeta contiene las reglas reutilizables del ciclo de intents:
 
-- [Ciclo de intents](./phases/intent-lifecycle.md)
-- [Fases](./phases/intent-lifecycle.json)
+- [Fases](./phases/intent-lifecycle.json) (descripción y reglas: [intent-motor-prompt.md](./intent-motor-prompt.md))
 - [Política de gates por fase](./phases/phase-gate-policy.json)
-- [Esquema de decisiones pendientes](../../../engine/decisions.schema.json)
+- [Esquema de decisiones pendientes](../../../engine/schemas/decisions.schema.json)
 - [Construcción y validación](./phases/construction.md)
-- [Esquema de backlog](./phases/backlog.schema.json)
-- [Esquema de eventos de runtime](./phases/runtime-events.schema.json)
-- [Esquema de verificación visual](./phases/visual-verification.schema.json)
-- [Esquema de revisión de calidad](./phases/quality-review.schema.json)
-- [Esquema del registro de riesgos](./phases/risk-register.schema.json)
+- [Esquema de backlog](./schemas/backlog.schema.json)
+- [Esquema de eventos de runtime](./schemas/runtime-events.schema.json)
+- [Esquema de evidencia visual](./schemas/visual-evidence.schema.json)
+- [Esquema de revisión de calidad](./schemas/quality-review.schema.json)
+- [Esquema del registro de riesgos](./schemas/risk-register.schema.json)
 - [Entornos locales de Ideal Casa](./entornos-locales.md)
 - [Inventario de la fuente legacy y datos](./fuente-legacy-datos.md)
 

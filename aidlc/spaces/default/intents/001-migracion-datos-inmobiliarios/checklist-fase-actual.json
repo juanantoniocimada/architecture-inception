@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "phase": "OUTCOME_REVIEW",
+  "checks": [
+    {
+      "id": "outcome-review",
+      "description": "Resultado, métricas disponibles y pendientes están documentados.",
+      "status": "PENDING",
+      "evidence": ""
+    }
+  ]
+}

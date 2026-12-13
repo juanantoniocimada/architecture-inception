@@ -143,6 +143,15 @@ persistentes lo requieren, manteniendo registro inequívoco de las transiciones:
 3. **SPECIFICATION** — Convertir el alcance confirmado en comportamiento y backlog comprobables
 4. **DESIGN** → **CONSTRUCTION** → **TECHNICAL_REVIEW** → **BUSINESS_VALIDATION** → **OUTCOME_REVIEW**
 
+Estados del intent: `ACTIVE` (en curso), `BLOCKED` (parado con motivo; se
+reanuda solo con aprobación para la fase activa) y `COMPLETED` (solo desde
+`OUTCOME_REVIEW` con aprobación). Una transición solo avanza a la fase
+inmediatamente siguiente y requiere confirmación explícita del usuario;
+al completarla, resume el resultado, di la siguiente fase y pregunta si
+tienes alguna duda antes de avanzar. Las duraciones no medidas se etiquetan
+como estimadas o no disponibles, nunca como exactas. Las reglas de pruebas y
+evidencias por fase están en `phases/construction.md`.
+
 ---
 
 ## Instrucciones para `/intent`
@@ -173,12 +182,11 @@ spaces/default/intents/<ID>-<slug>/
   ├── backlog.json (fase SPECIFICATION)
   ├── runtime-events.jsonl
   ├── intent-state.json (proyección; no editar a mano)
-  ├── phase-gates.json (fase activa)
-  ├── approvals.jsonl (aprobaciones de un solo uso)
+  ├── checklist-fase-actual.json (fase activa)
   ├── decisions.json (proyección de decisiones)
   ├── traceability.json (desde SPECIFICATION)
   ├── quality-review.json (fase TECHNICAL_REVIEW)
-  └── visual-verification.json (si aplica)
+  └── visual-evidence.json (si aplica)
 ```
 
 Inicializa y valida intents mediante `aidlc/engine/intent-engine.mjs` (consulta
@@ -194,6 +202,9 @@ comando que el usuario debe ejecutar; nunca simules la aprobación.
 
 ```markdown
 # Intent <ID> — <Título>
+
+> **Áreas:** <Front, Back, Admin, Web, Base de datos, Angular…>
+> **Vídeo final obligatorio:** <true|false>
 
 ## 1. Intención
 Párrafo de 2-3 líneas explicando el objetivo final.
@@ -231,6 +242,8 @@ Qué debe quedar completado tras esta fase.
 - Actualizar el riesgo cuando el usuario confirme una decisión, conservando el historial en `audit.md`.
 - Agrupar discrepancias del mismo tema en un solo riesgo; no crear una tarjeta por cada fila o inmueble. Enumerar los casos en un Markdown descargable vinculado con `reportFile` cuando el detalle requiera tabla o instrucciones de resolución.
 ```
+
+La cabecera fija bajo el título es obligatoria: el dashboard lee de ahí las áreas y si el vídeo final es obligatorio (`true`/`false`), sin buscar por el resto del documento. Si el intent no la trae, se usa el comportamiento heredado (áreas buscadas en el alcance y «Vídeo final obligatorio: true» en cualquier parte).
 
 ### 3. Generar `backlog.json` en SPECIFICATION
 
@@ -450,7 +463,7 @@ Motor debe:
 Si el proyecto tiene dashboard, intégralo con sus fuentes y convenciones
 existentes. Como mínimo debe:
 
-1. Leer `spaces/default/intents/intents.json`
+1. Leer el índice generado del dashboard (`aidlc/dashboard/public/intents.json`, producido por `npm run intents`); la fuente de verdad son siempre las carpetas de cada intent en el espacio
 2. Mostrar lista de intents con estado y progreso
 3. Al abrir intent, leer:
    - `intent.md` → "Summary" tab

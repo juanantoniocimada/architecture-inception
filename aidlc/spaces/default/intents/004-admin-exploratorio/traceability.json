@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "El panel muestra un dashboard con un resumen del catálogo y navegación lateral entre las secciones acordadas.",
+      "backlogItemIds": [
+        "ADMIN-001"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "La tabla de inmuebles permite paginar, buscar y filtrar por referencia, localidad, tipo, operación y estado.",
+      "backlogItemIds": [
+        "ADMIN-010"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "La consulta de detalle muestra los datos administrativos del inmueble seleccionado.",
+      "backlogItemIds": [
+        "ADMIN-011"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "El alta y la edición de inmuebles usan los endpoints administrativos existentes y validan los campos obligatorios antes de enviar.",
+      "backlogItemIds": [
+        "ADMIN-012"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "El cambio de estado de publicación y la edición de descripciones se reflejan en el frontal público.",
+      "backlogItemIds": [
+        "ADMIN-013"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "La subida, el cambio de orden, la selección de portada y la eliminación de imágenes usan los endpoints administrativos existentes.",
+      "backlogItemIds": [
+        "ADMIN-020"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "La gestión de definiciones de filtros usa los endpoints disponibles y su efecto se comprueba en el frontal público.",
+      "backlogItemIds": [
+        "ADMIN-030"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "La gestión de secciones de portada usa los endpoints administrativos existentes.",
+      "backlogItemIds": [
+        "ADMIN-031"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "La acción «Eliminar inmueble» desactiva el inmueble mediante PATCH, lo oculta del frontal y permite reactivarlo; no realiza borrado definitivo.",
+      "backlogItemIds": [
+        "ADMIN-013"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "Los componentes de interfaz están separados del acceso a datos para permitir cambiar la API o usar datos simulados.",
+      "backlogItemIds": [
+        "ADMIN-002"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "La interfaz es responsive y usable en escritorio y móvil.",
+      "backlogItemIds": [
+        "ADMIN-003"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "Los datos simulados solo se usan para capacidades sin endpoint y se identifican como simulados.",
+      "backlogItemIds": [
+        "ADMIN-002"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md",
+        "revision-tecnica-evidencia.md",
+        "validacion-negocio-evidencia.md"
+      ],
+      "verification": "PASS"
+    }
+  ]
+}

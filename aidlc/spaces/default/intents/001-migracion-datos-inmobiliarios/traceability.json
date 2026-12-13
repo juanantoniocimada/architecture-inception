@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "Se presenta un inventario verificable de los datos inmobiliarios, sus relaciones y las limitaciones de las fuentes.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Se aprobó un esquema nuevo con relaciones explícitas entre inmuebles, categorías, características e imágenes, además de trazabilidad de origen.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Las reglas distinguen los valores estructurados de los extraídos de texto, categorías, títulos o URLs; se conservan todos los valores originales. Los campos normalizados siguen las reglas aprobadas y las diferencias quedan registradas con su procedencia.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "El esquema aprobado conserva textos y rutas/URLs originales útiles para la trazabilidad; las rutas de imágenes se copian tal como figuran en el origen. La existencia de los archivos se documenta como una comprobación separada, sin invalidar vínculos ausentes en la copia local. Las discrepancias se agrupan en un solo riesgo con informe Markdown descargable.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "El esquema y las reglas principales fueron aprobados antes de planificar su implementación.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "La migración aprobada dispone de scripts reproducibles y validaciones de integridad, recuento, referencias, portadas, archivos y URLs; las limitaciones restantes quedan documentadas.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**Demostración final aprobada por el usuario**: levantar la base nueva y Datasette; ejecutar una prueba de regresión de la web con Playwright buscando la referencia **13302**; abrir la ficha encontrada y verificar que corresponde al mismo inmueble que el registro de la base migrada. Grabar un vídeo que muestre la ficha web y el registro de base de datos correspondiente, además de las capturas acordadas, sin exponer datos sensibles. La ruta del buscador y el entorno web se concretarán en DESIGN. Si la web disponible no permite esa búsqueda o no se puede demostrar la correspondencia, registrar el bloqueo; no simular el resultado.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**Vídeo final obligatorio: true**. La evidencia se generará durante la validación, después de que existan la base migrada y la búsqueda web comprobable.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    }
+  ]
+}

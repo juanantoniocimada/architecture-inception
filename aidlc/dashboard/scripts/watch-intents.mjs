@@ -7,7 +7,6 @@ const dashboardDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.u
 const repositoryDirectory = path.resolve(dashboardDirectory, '../..');
 const watchedRoots = [
   path.resolve(dashboardDirectory, '../spaces/default/intents'),
-  path.resolve(dashboardDirectory, '../artifacts/visual-check'),
   path.resolve(repositoryDirectory, '../ideal-casa-database'),
   ...['admin', 'back', 'front', 'frontal2', 'web'].map((name) =>
     path.join(repositoryDirectory, name),

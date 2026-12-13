@@ -10,7 +10,6 @@ de negocio.
 - `aidlc/spaces/default/memory/`: ciclo, reglas y esquemas.
 - `aidlc/spaces/default/intents/`: intents del espacio, inicialmente vacío.
 - `aidlc/dashboard/`: panel Angular de consulta.
-- [`aidlc/engine/architecture-map.md`](aidlc/engine/architecture-map.md): mapa visual del motor, sus archivos y el flujo de un intent.
 
 El prompt y las reglas describen el trabajo semántico asistido por IA. El núcleo
 determinista de `aidlc/engine/` mantiene el estado proyectado, valida artefactos,
@@ -38,9 +37,18 @@ npm --prefix aidlc/dashboard run intent-engine -- check aidlc/spaces/default/int
 npm --prefix aidlc/dashboard run intent-engine -- record-message aidlc/spaces/default/intents/001-nombre --actor user --text "Mensaje exacto del usuario"
 npm --prefix aidlc/dashboard run intent-engine -- approve aidlc/spaces/default/intents/001-nombre --action phase-transition --target INTENT --actor usuario
 npm --prefix aidlc/dashboard run intent-engine -- transition aidlc/spaces/default/intents/001-nombre --to INTENT --approval <approval-id>
+npm --prefix aidlc/dashboard run intent-engine -- model aidlc/spaces/default/intents/001-nombre --model <model-id> --actor usuario
 npm --prefix aidlc/dashboard run intent-engine -- decision aidlc/spaces/default/intents/001-nombre add --id DEC-001 --question "¿Qué opción eliges?" --requires-user true --source "intent.md#Preguntas pendientes" --actor assistant
 npm --prefix aidlc/dashboard run intent-engine -- decision aidlc/spaces/default/intents/001-nombre resolve --id DEC-001 --resolution "Opción elegida por el usuario" --actor user
 ```
+
+El modelo se resuelve por este orden: `--model`, `AIDLC_MODEL`, el último modelo
+registrado en los eventos del intent y, si no existe, `No disponible`. `init` lo
+sella en `intent.opened` y Audit; las fases siguientes lo heredan y lo registran
+automáticamente en cada `transition`/`complete` sin repetir la opción. Si el
+runtime cambia de modelo durante el intent, ejecuta `model <directorio> --model
+<id> --actor <nombre>`: emite `model.changed` con el modelo anterior y el nuevo,
+y el dashboard lo muestra en la fase correspondiente.
 
 `init` requiere `intent.md` y abre un intent en la primera fase del catálogo.
 Para un intent ya existente, `adopt <directorio> --phase <FASE>` establece
@@ -56,8 +64,8 @@ criptográfica del sistema operativo.
 `traceability.json` permite vincular cada criterio de aceptación con IDs de
 backlog, ficheros de código y evidencias. El validador comprueba que las
 referencias existan y que los criterios aparezcan en `intent.md`. Los casos de
-regresión del núcleo determinista están en `aidlc/engine/engine.test.mjs` y
-`evaluation-cases.json`; ejecútalos con `node --test aidlc/engine/engine.test.mjs`
+regresión del núcleo determinista están en `aidlc/engine/engine.test.mjs`;
+ejecútalos con `node --test aidlc/engine/engine.test.mjs`
 cuando se solicite una verificación.
 
 Para conservar cada intervención de Audit, el adaptador de conversación debe
@@ -106,8 +114,8 @@ diagramas Mermaid y muestra el código si no puede renderizarlos.
 
 Cada intent es una carpeta con `intent.md` y, opcionalmente, `audit.md`,
 `backlog.json`, `quality-review.json`, `runtime-events.jsonl` y
-`visual-verification.json`. Las evidencias visuales se buscan en
-`aidlc/artifacts/visual-check/<id-o-carpeta-del-intent>/`. El generador publica
+`visual-evidence.json`. Las evidencias visuales viven en la carpeta
+`visual-evidence/` dentro de cada intent. El generador publica
 los Markdown y evidencias en el dashboard, así que no debe exponerse sin
 revisar su contenido ni publicar datos sensibles en este repositorio público.
 Todo intent requiere evidencias visibles; una migración de datos requiere

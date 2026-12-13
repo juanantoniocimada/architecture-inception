@@ -179,4 +179,4 @@ Separar `storage_key` de `original_path` evita reinterpretar o sobreescribir rut
 3. La autenticación sigue fuera por el alcance local. Antes de desplegar públicamente la API administrativa en Dokploy habrá que acordar protección y exposición.
 4. Aprobado el catálogo administrable de filtros tipados y el campo booleano; sus cambios de esquema se implementan durante CONSTRUCTION con una migración aditiva versionada (DEC-013).
 
-La construcción está registrada en `runtime-events.jsonl`; el detalle de implementación y la comprobación HTTP están en `construction-report.md`. Las decisiones DEC-011, DEC-012 y DEC-013 están aprobadas. La SQLite original de PrestaShop no se modificó.
+La construcción está registrada en `runtime-events.jsonl`; el detalle de implementación y la comprobación HTTP están en `construccion-evidencia.md`. Las decisiones DEC-011, DEC-012 y DEC-013 están aprobadas. La SQLite original de PrestaShop no se modificó.

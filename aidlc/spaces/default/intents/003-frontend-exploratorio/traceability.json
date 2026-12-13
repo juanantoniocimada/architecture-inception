@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "La vista inicial consulta pisos en alquiler en Ronda a través de la API local existente.",
+      "backlogItemIds": [
+        "FE-001"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "La búsqueda textual de cabecera envía el término mediante `q` y actualiza el listado en todo el catálogo, para poder localizar inmuebles fuera del ámbito inicial de pisos de alquiler en Ronda.",
+      "backlogItemIds": [
+        "FE-002"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "El menú muestra las categorías de Ronda recibidas desde `/api/v1/categories`, conserva su jerarquía y permite filtrar el listado.",
+      "backlogItemIds": [
+        "FE-002"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "Los filtros de precio, dormitorios, baños y ascensor, y la selección de categoría, actualizan el listado mediante `/api/v1/properties` sin recargar la aplicación.",
+      "backlogItemIds": [
+        "FE-002"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "El control deslizante de precio calcula sus límites consultando todas las páginas de resultados de la categoría o búsqueda activa; no usa límites fijos.",
+      "backlogItemIds": [
+        "FE-002"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "Las tarjetas muestran imagen de portada, referencia, título/resumen, precio y acceso al detalle.",
+      "backlogItemIds": [
+        "FE-001"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "El detalle muestra los datos disponibles del inmueble, sus categorías, características e imágenes en el orden que devuelve la API.",
+      "backlogItemIds": [
+        "FE-003"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "El listado permite paginación, cambiar la cantidad de resultados por página y ordenar por las opciones admitidas por la API.",
+      "backlogItemIds": [
+        "FE-002"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "La pantalla sigue la composición principal de la captura: cabecera, filtros y categorías a la izquierda y resultados en el centro; la columna derecha puede mostrar un bloque de contacto sin inventar datos ausentes.",
+      "backlogItemIds": [
+        "FE-001"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "**Evidencia visual final confirmada por el usuario:** aportar una captura del listado con el inmueble `13302` visible y un vídeo del flujo desde ese listado hasta su detalle. Guardarlos en `visual-evidence/` dentro de este intent.",
+      "backlogItemIds": [
+        "FE-004"
+      ],
+      "evidenceFiles": [
+        "construccion-evidencia.md"
+      ],
+      "verification": "PASS"
+    }
+  ]
+}

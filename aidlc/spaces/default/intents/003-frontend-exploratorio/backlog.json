@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "phase": "CONSTRUCTION",
+  "items": [
+    {
+      "type": "EPICA",
+      "id": "FE-EPIC-001",
+      "title": "Consulta exploratoria de inmuebles en Ronda",
+      "description": "Probar un flujo básico Angular para consultar pisos en alquiler en Ronda, aplicar filtros y abrir detalles consumiendo la API local existente.",
+      "areas": [
+        "ideal-casa-frontend",
+        "API local"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "FE-001",
+          "title": "Cargar el listado inicial de pisos en alquiler en Ronda",
+          "description": "Construir la pantalla principal del prototipo Angular y conectarla a la API existente para mostrar resultados con su imagen de portada y sus datos resumidos.",
+          "areas": [
+            "ideal-casa-frontend/src/app",
+            "API pública de inmuebles"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "La vista inicial consulta pisos en alquiler en Ronda a través de la API local existente.",
+            "Las tarjetas muestran imagen de portada, referencia, título/resumen, precio y acceso al detalle.",
+            "La pantalla sigue la composición principal de la captura: cabecera, filtros y categorías a la izquierda y resultados en el centro; la columna derecha puede mostrar un bloque de contacto sin inventar datos ausentes."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "FE-002",
+          "title": "Buscar, filtrar y navegar el listado",
+          "description": "Añadir la búsqueda de cabecera, el menú jerárquico de categorías de Ronda, los cuatro filtros acordados y los controles de paginación, cantidad y ordenación.",
+          "areas": [
+            "ideal-casa-frontend/src/app",
+            "API pública de categorías, filtros e inmuebles"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "La búsqueda textual de cabecera envía el término mediante `q` y actualiza el listado en todo el catálogo, para poder localizar inmuebles fuera del ámbito inicial de pisos de alquiler en Ronda.",
+            "El menú muestra las categorías de Ronda recibidas desde `/api/v1/categories`, conserva su jerarquía y permite filtrar el listado.",
+            "Los filtros de precio, dormitorios, baños y ascensor, y la selección de categoría, actualizan el listado mediante `/api/v1/properties` sin recargar la aplicación.",
+            "El control deslizante de precio calcula sus límites consultando todas las páginas de resultados de la categoría o búsqueda activa; no usa límites fijos.",
+            "El listado permite paginación, cambiar la cantidad de resultados por página y ordenar por las opciones admitidas por la API."
+          ],
+          "dependsOn": [
+            "FE-001"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "FE-003",
+          "title": "Abrir el detalle del inmueble",
+          "description": "Crear una vista de detalle interna que consuma el endpoint de detalle y presente los campos disponibles, las relaciones y la galería ordenada.",
+          "areas": [
+            "ideal-casa-frontend/src/app",
+            "API pública de detalle y medios"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "El detalle muestra los datos disponibles del inmueble, sus categorías, características e imágenes en el orden que devuelve la API."
+          ],
+          "dependsOn": [
+            "FE-001"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "FE-004",
+          "title": "Registrar evidencia visual con la referencia 13302",
+          "description": "Recorrer el listado y el detalle del inmueble de referencia 13302 y guardar una captura y un vídeo en la carpeta acordada.",
+          "areas": [
+            "visual-evidence",
+            "ideal-casa-frontend"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "**Evidencia visual final confirmada por el usuario:** aportar una captura del listado con el inmueble `13302` visible y un vídeo del flujo desde ese listado hasta su detalle. Guardarlos en `visual-evidence/` dentro de este intent."
+          ],
+          "dependsOn": [
+            "FE-001",
+            "FE-003"
+          ]
+        }
+      ]
+    }
+  ]
+}

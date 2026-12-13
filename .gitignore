@@ -1,0 +1,9 @@
+# Dependencias y salidas generadas (regenerables; nunca fuente de verdad)
+aidlc/dashboard/node_modules/
+aidlc/engine/node_modules/
+aidlc/dashboard/dist/
+aidlc/dashboard/.angular/
+aidlc/dashboard/public/intents/
+aidlc/dashboard/public/evidence/
+aidlc/dashboard/public/intents.json
+.DS_Store

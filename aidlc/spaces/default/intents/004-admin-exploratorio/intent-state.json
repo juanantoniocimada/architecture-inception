@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "intentId": "004",
+  "phase": "BUSINESS_VALIDATION",
+  "status": "ACTIVE",
+  "sequence": 6,
+  "updatedAt": "2026-12-11T23:33:10.852Z",
+  "sourceEvent": "87dda8cc-baf1-4cad-8cbf-39ed8cc91295"
+}

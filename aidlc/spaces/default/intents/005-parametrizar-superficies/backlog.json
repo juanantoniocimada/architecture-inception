@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "phase": "CONSTRUCTION",
+  "items": [
+    {
+      "type": "EPICA",
+      "id": "SUP-EPIC-001",
+      "title": "Parametrización de la superficie de los inmuebles",
+      "description": "Extraer los metros cuadrados que ya aparecen en el título visible (short_description_original) y, como respaldo, en la descripción larga (description_original), y guardarlos en los campos existentes built_area_m2 / plot_area_m2 sin modificar ningún texto original.",
+      "areas": [
+        "ideal-casa-database/scripts",
+        "Base de datos SQLite local"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "SUP-001",
+          "title": "Script de extracción extract_areas.py",
+          "description": "Crear ideal-casa-database/scripts/extract_areas.py con extract_sqm(text), target_field(property_type) y populate_areas(conn). Normaliza formatos como «65 M²», «<span>140</span> M²» y «36.000 M²». Si la superficie no se puede extraer de forma inequívoca, no inventa el valor y lo deja constancia.",
+          "areas": [
+            "ideal-casa-database/scripts/extract_areas.py"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "extract_sqm extrae la cifra de m² desde textos con y sin HTML (p. ej. <span>140</span> M²) y normaliza separadores de miles (36.000 M² → 36000).",
+            "target_field devuelve built_area_m2 para inmuebles construidos y plot_area_m2 para terrenos.",
+            "populate_areas(conn) recorre los inmuebles, usa short_description_original como fuente principal y description_original como respaldo, y actualiza solo el campo destino.",
+            "El script no modifica title_original, short_description_original ni description_original y puede ejecutarse de forma independiente contra la SQLite existente."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "SUP-002",
+          "title": "Integración en migrate.py",
+          "description": "Importar populate_areas desde extract_areas y llamarlo al final de la migración en migrate.py, para que las futuras reproducciones rellenen las superficies sin pasos manuales.",
+          "areas": [
+            "ideal-casa-database/scripts/migrate.py"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "migrate.py importa populate_areas de extract_areas y lo invoca al final de la migración.",
+            "Una migración completa deja built_area_m2 / plot_area_m2 rellenados sin ejecutar pasos adicionales."
+          ],
+          "dependsOn": [
+            "SUP-001"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "SUP-003",
+          "title": "Ejecución contra la SQLite local y validación de los 447 inmuebles",
+          "description": "Ejecutar el script contra ideal-casa-database/data/ideal-casa.sqlite y validar el resultado sobre los 447 inmuebles, dejando un informe de valores extraídos y no extraídos.",
+          "areas": [
+            "ideal-casa-database/data/ideal-casa.sqlite",
+            "Informe de extracción"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Los 447 inmuebles con M² en el título tienen el campo destino rellenado (built_area_m2; los 3 terrenos en plot_area_m2).",
+            "Los textos originales no han cambiado (comprobación antes/después sobre title_original, short_description_original y description_original).",
+            "Existe un informe con conteos de extraídos/no extraídos y los casos no extraíbles documentados, sin valores inventados."
+          ],
+          "dependsOn": [
+            "SUP-001"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "SUP-004",
+          "title": "Evidencia visual posterior a CONSTRUCTION",
+          "description": "Entregar una captura de pantalla (o vídeo) verificable que muestre ambas cosas: la fila de la base de datos con el campo de superficie relleno y el título del inmueble con sus metros cuadrados, aportando la mayor integridad de datos posible (conteos, valores extraídos, textos intactos, terrenos en plot_area_m2).",
+          "areas": [
+            "Base de datos SQLite local (Datasette o consulta mostrada)",
+            "Ficha/título del inmueble"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "La evidencia muestra, de un mismo inmueble, el título con sus M² y el campo built_area_m2 (o plot_area_m2 si es terreno) rellenado con la misma cifra.",
+            "La evidencia incluye comprobaciones de integridad: conteos de campos rellenados y textos originales sin cambios.",
+            "La evidencia queda enlazada en el audit.md del intent."
+          ],
+          "dependsOn": [
+            "SUP-003"
+          ]
+        }
+      ]
+    }
+  ]
+}

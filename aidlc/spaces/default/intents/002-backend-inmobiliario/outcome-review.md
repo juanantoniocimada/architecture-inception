@@ -34,7 +34,7 @@ El tramo largo de CONSTRUCTION incluye tiempo sin actividad registrado; no debe 
 
 ## Evidencia
 
-- `construction-report.md`: compilación, rutas comprobadas y configuración local.
+- `construccion-evidencia.md`: compilación, rutas comprobadas y configuración local.
 - `quality-review.json`: revisión técnica PASS y hallazgo de autenticación local.
-- `business-validation.md`: resultados HTTP, filtro corregido y pruebas aisladas de administración.
+- `validacion-negocio-evidencia.md`: resultados HTTP, filtro corregido y pruebas aisladas de administración.
 - `runtime-events.jsonl`: eventos y marcas temporales usados para calcular los tiempos.

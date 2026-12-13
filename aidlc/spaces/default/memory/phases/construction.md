@@ -8,7 +8,7 @@
 
 - Antes de implementar, acuerda con el usuario qué resultado se demostrará, con
   qué herramienta y mediante qué criterios, rutas, estados y datos no sensibles.
-  Inclúyelos en `intent.md` y en `visual-verification.json`.
+  Inclúyelos en `intent.md` y en `visual-evidence.json`.
 - Todo intent debe producir al menos una captura o vídeo del resultado que sea
   visible en la pestaña Evidencias del dashboard, además de documentar en
   `audit.md` las pruebas, resultados y limitaciones. Usa una herramienta
@@ -19,7 +19,7 @@
   recuentos, incidencias y comprobaciones de integridad que realmente se hayan
   realizado. Las imágenes y el vídeo no sustituyen esas comprobaciones.
 - Guarda las capturas y vídeos en
-  `aidlc/artifacts/visual-check/<id-del-intent>/`, enlázalos desde `audit.md` y
+  `visual-evidence/` dentro de la carpeta del intent, enlázalos desde `audit.md` y
   regenera el dashboard. Los formatos admitidos son `.png`, `.jpg`, `.jpeg`,
   `.webp`, `.gif`, `.webm` y `.mp4`; los vídeos finales serán `.webm` o `.mp4`.
 - Si no hay autorización, una herramienta no está disponible o no se puede
@@ -58,7 +58,7 @@
   instalación global. Si la instalación falla, informa `BLOCKED` con el
   comando y el error observado.
 - Cuando se requiera captura, guarda la captura final como
-  `aidlc/artifacts/visual-check/<id-del-intent>/final.png` y adjúntala como
+  `visual-evidence/final.png` dentro de la carpeta del intent y adjúntala como
   evidencia al resultado de la verificación.
 - Un juez visual independiente revisa la evidencia criterio por criterio y
   devuelve `PASS` o `FAIL` con observaciones concretas. La evidencia debe
@@ -86,11 +86,11 @@
 ## Estructura de la verificación visual
 
 - Los criterios visuales deben estar definidos antes de la implementación en
-  `intent.md` y, si aplica, en `visual-verification.json`.
+  `intent.md` y, si aplica, en `visual-evidence.json`.
 - El manifiesto debe identificar cada criterio, aplicación, ruta, viewport,
   estado esperado y evidencias asociadas.
 - Las evidencias se guardan en
-  `aidlc/artifacts/visual-check/<id-del-intent>/` y se clasifican por
+  `visual-evidence/` dentro de la carpeta del intent y se clasifican por
   aplicación, ruta y estado. Las capturas y vídeos no sustituyen las pruebas
   funcionales o de datos.
 - El vídeo final es obligatorio para cualquier cambio de interfaz o migración
@@ -100,7 +100,7 @@
 ## Backlog de construcción
 
 - `backlog.json` se genera en `SPECIFICATION`, según el ciclo de
-  [intent-lifecycle.md](./intent-lifecycle.md), y se valida contra
+  [intent-motor-prompt.md](../intent-motor-prompt.md), y se valida contra
   `backlog.schema.json`. En `CONSTRUCTION` se implementa y actualiza el estado
   de ese backlog; no se pospone su creación a esta fase.
 - El backlog pertenece exclusivamente a la implementación de `CONSTRUCTION`:
@@ -148,7 +148,7 @@
 - Todo intent que modifique una interfaz o migre una base de datos debe generar
   al menos un vídeo final de la demostración, además de las capturas acordadas.
 - El vídeo se guarda en
-  `aidlc/artifacts/visual-check/<id-del-intent>/` con extensión `.webm` o
+  `visual-evidence/` dentro de la carpeta del intent, con extensión `.webm` o
   `.mp4`, y se enlaza desde el `audit.md`.
 - La ausencia del vídeo bloquea la verificación visual y debe mostrarse como
   `BLOCKED`, no como aprobada.

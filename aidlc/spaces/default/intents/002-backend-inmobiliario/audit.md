@@ -531,3 +531,35 @@ El usuario aprobó añadir campos separados para superficie construida y parcela
 - Fase: OUTCOME_REVIEW
 - Aprobación: 491feebd-59e9-47dc-aecb-b34397c19b5d
 - Fecha: 2026-12-10T23:09:58.864Z
+
+<!-- motor-tables:start -->
+### Decisiones registradas (generado automáticamente por sync)
+
+| ID | Estado | Requiere usuario | Pregunta | Resolución |
+| --- | --- | --- | --- | --- |
+| DEC-001 | RESOLVED | Sí | ¿Qué base de datos se usará para el backend? | Usar SQLite en entorno local; la ruta del archivo será configurable. |
+| DEC-002 | RESOLVED | No | ¿Deben protegerse con autenticación los endpoints de administración en el alcance local? | No añadir autenticación para el alcance local; limitar el servidor a uso local. |
+| DEC-003 | RESOLVED | No | ¿Cómo deben interpretarse los precios iguales a cero en los filtros? | El precio 0 es literal y debe participar como valor cero en los filtros de precio. |
+| DEC-004 | RESOLVED | No | ¿Qué estados deben mostrar los listados públicos y la administración? | Los listados públicos muestran solo inmuebles activos por defecto; los endpoints administrativos pueden consultar activos e inactivos. |
+| DEC-005 | RESOLVED | No | ¿Se aprueba añadir campos separados de superficie construida y superficie de parcela, rellenados solo con evidencia explícita? | Sí. Añadir campos separados de superficie construida y parcela; poblarlos solo cuando el tipo de superficie esté explícito en el origen y conservar siempre los textos originales. |
+| DEC-006 | RESOLVED | No | ¿Cómo se identificará el detalle inmobiliario en la API? | La API de detalle usa el ID nuevo; la web puede conservar sus URLs públicas y resolverlas al inmueble mediante el backend. |
+| DEC-007 | RESOLVED | No | ¿Se aprueba una tabla home_sections para configurar las secciones públicas del inicio? | Sí. Guardar las secciones configurables del inicio en una tabla home_sections con título, criterios de búsqueda validados (sin SQL libre), orden y estado de publicación; administrables mediante endpoints. |
+| DEC-008 | RESOLVED | No | ¿Qué datos incluirá el endpoint de detalle del inmueble? | Devolver los datos disponibles del inmueble, categorías, características e imágenes con orden/portada, conservando los textos originales y los campos de superficie aprobados. |
+| DEC-009 | RESOLVED | Sí | ¿Los endpoints de alta y modificación de inmuebles gestionarán también sus categorías, características e imágenes? | Los endpoints de administración permitirán crear y modificar todos los datos del inmueble y sus relaciones de categorías, características e imágenes, incluida la subida de archivos y la gestión de rutas, orden y portada. El borrado de inmuebles sigue fuera de alcance. |
+| DEC-010 | RESOLVED | Sí | ¿Cómo se almacenarán los archivos de imagen subidos por administración? | Usar un volumen Docker con nombre en Dokploy para imágenes nuevas, montado en una ruta configurable del backend. SQLite almacenará rutas relativas y la API servirá las imágenes. El volumen persistirá entre despliegues y se podrá respaldar desde Dokploy. |
+| DEC-011 | RESOLVED | Sí | ¿Se aprueba añadir property_images.storage_key nullable para guardar claves relativas de imágenes subidas sin alterar original_path? | Sí. Añadir property_images.storage_key nullable para guardar claves relativas de imágenes nuevas subidas por administración; conservar original_path sin cambios para imágenes migradas y mantener intactas todas sus asociaciones legacy. |
+| DEC-012 | RESOLVED | Sí | ¿Qué debe permitir la administración respecto al borrado de imágenes? | La administración podrá dar de alta, ordenar, cambiar la portada y borrar imágenes actuales y nuevas. Al borrar una imagen legacy, se quitará su asociación en la base nueva, pero se conservará intacto el archivo de origen legacy; al borrar una imagen nueva, también se borrará el archivo del volumen. Las acciones no modifican la base ni los archivos de origen de PrestaShop. |
+| DEC-013 | RESOLVED | Sí | ¿Apruebas que el admin gestione un catálogo de filtros tipados (boolean, number, text y select), reutilizando property_features para los valores y añadiendo property_filter_definitions más value_boolean? | Aprobado. El administrador podrá gestionar un catálogo de filtros tipados (boolean, number, text y select), reutilizando property_features para los valores y añadiendo property_filter_definitions y value_boolean. Las claves, tipos y operadores se validarán; no se permitirá SQL libre. Desactivar un filtro conserva sus valores. |
+
+### Transiciones de fase (generado automáticamente por sync)
+
+| # | Desde | Hacia | Aprobación | Fecha |
+| --- | --- | --- | --- | --- |
+| 1 | DISCOVERY | INTENT | 84666637-0bde-4387-b527-2f012901b8e2 | 2026-12-10T15:06:37.861Z |
+| 2 | INTENT | SPECIFICATION | f24484f0-9973-4efa-a349-59322fafa7c5 | 2026-12-10T15:07:38.138Z |
+| 3 | SPECIFICATION | DESIGN | 1b0380fd-3fba-47c2-b8fb-7a052a4a35c2 | 2026-12-10T15:11:34.065Z |
+| 4 | DESIGN | CONSTRUCTION | 25f04fdb-482a-4644-a9bf-4820605ed113 | 2026-12-10T15:37:10.580Z |
+| 5 | CONSTRUCTION | TECHNICAL_REVIEW | 5a05da8b-0f99-495f-9fce-ebb671887b33 | 2026-12-10T22:57:59.565Z |
+| 6 | TECHNICAL_REVIEW | BUSINESS_VALIDATION | 29847dad-b0c3-4121-b080-8442f60624f3 | 2026-12-10T22:59:30.058Z |
+| 7 | BUSINESS_VALIDATION | OUTCOME_REVIEW | ba7137c8-b016-4fb9-8dcb-bcb54e02898c | 2026-12-10T23:08:09.190Z |
+<!-- motor-tables:end -->

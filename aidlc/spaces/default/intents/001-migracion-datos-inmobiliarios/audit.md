@@ -488,3 +488,31 @@ y en backlog muestra la epica no desplegada
 Añadí filtro de Audit por los tipos encontrados en el documento: Mensaje, Respuesta, Transición, Verificación y Hallazgo, con conteos por tipo y acceso al audit.md original bajo un desplegable. El lector Markdown ahora representa tablas, conserva bloques de código y diagramas Mermaid para esquemas. La pestaña de evidencias muestra directamente las tres piezas con rótulos claros y oculta viewport y criterios técnicos. El resumen muestra el tiempo por fase en un gráfico circular y permite plegar cada sección de información; el backlog deja la épica visible y sus historias plegadas.
 
 El generador regeneró el JSON y `ngc -p tsconfig.app.json --noEmit` compiló el componente y sus plantillas sin errores.
+
+## Eventos del motor determinista
+
+### Mensaje — user — 2026-12-12T11:46:44.749Z
+> extraer de los titulos los metros cuadrados de los inmuebles y pasarlos a un campo existente de base datos creado para ello
+
+### Mensaje — user — 2026-12-12T11:46:47.636Z
+> situate en el intent de la base de datos
+
+### Intent adoptado por el motor
+- Fase base declarada: `OUTCOME_REVIEW`
+- Actor: usuario
+- Modelo: `No disponible`
+- Evento: `2026-12-13T00:39:06.111Z`
+
+<!-- motor-tables:start -->
+### Decisiones registradas (generado automáticamente por sync)
+
+| ID | Estado | Requiere usuario | Pregunta | Resolución |
+| --- | --- | --- | --- | --- |
+| — | — | — | Sin decisiones registradas. | — |
+
+### Transiciones de fase (generado automáticamente por sync)
+
+| # | Desde | Hacia | Aprobación | Fecha |
+| --- | --- | --- | --- | --- |
+| — | — | — | Sin transiciones registradas. | — |
+<!-- motor-tables:end -->

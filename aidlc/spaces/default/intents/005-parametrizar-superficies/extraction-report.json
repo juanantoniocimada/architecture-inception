@@ -1,0 +1,12 @@
+{
+  "total": 447,
+  "built_area_m2": 443,
+  "plot_area_m2": 3,
+  "not_extracted": [
+    {
+      "id": 447,
+      "source": "description_original",
+      "reason": "sin superficie inequívoca en el título ni en la descripción"
+    }
+  ]
+}
