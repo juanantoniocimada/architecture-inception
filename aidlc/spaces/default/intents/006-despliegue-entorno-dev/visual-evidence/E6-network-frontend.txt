@@ -1,0 +1,22 @@
+Evidencia de red (E6) — frontal público DEV navegado en Chrome real
+Fecha: 2026-12-13
+Host DEV (internet, dominio temporal Dokploy): app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me
+Método: captura de red del navegador mientras se recarga la portada/listado y se abre el detalle de un inmueble.
+Resumen: 72 entradas capturadas, 60 respuestas; 68 llamadas a /api/v1/* (datos + media) todas con estado 200 contra el host DEV.
+
+Primeras llamadas /api/v1 (todas GET 200):
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/categories
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/filters
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/properties?page=1&pageSize=50&sortBy=reference&direction=asc&propertyType=piso&operation=alquiler&locality=Ronda
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/properties?propertyType=piso&operation=alquiler&locality=Ronda&sortBy=price&direction=asc&page=1&pageSize=100
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/media/1491
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/media/1450
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/media/4914
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/media/3751
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/media/6168
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/media/1083
+GET http://app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me/api/v1/media/371
+... (hasta 68 llamadas /api/v1/* en total, todas 200, incluidas las fotos /api/v1/media/:id de las tarjetas)
+
+Interpretación: el frontal desplegado en internet llama a su mismo origen DEV (dominio temporal Dokploy) y el proxy nginx lleva esas peticiones al backend DEV; no hay llamadas a localhost ni a IPs privadas en la sesión capturada.
+Nota: las credenciales nunca aparecen en este fichero. La captura del admin (E6-admin-panel.png) se obtuvo entrando con la credencial de deploy/.env a través de un proxy local temporal que añade el Authorization; el destino real es el dominio DEV del admin.

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "“Otros municipios” aparece visible donde corresponda.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "`/cerca-ronda/` funciona mediante acceso directo y navegación.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "La sección muestra pueblos o categorías, no un listado incorrecto de",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "La base de datos soporta la estructura necesaria.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Los nombres, enlaces y jerarquía coinciden con la evidencia legacy aprobada.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Las categorías enlazadas llevan a sus destinos correctos.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "La navegación funciona en escritorio y móvil.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "No se rompen las categorías ni rutas existentes.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Todo cambio de base de datos queda documentado.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "La portada no muestra filtros.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Los listados y categorías muestran y permiten utilizar filtros.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Las fichas de inmuebles no muestran filtros.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "La navegación y distribución visual son coherentes en escritorio y móvil.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "El comportamiento respeta la separación funcional observada en la web legacy.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    }
+  ]
+}

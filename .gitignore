@@ -7,3 +7,6 @@ aidlc/dashboard/public/intents/
 aidlc/dashboard/public/evidence/
 aidlc/dashboard/public/intents.json
 .DS_Store
+
+# Generado por aidlc/dashboard/scripts/generate-map.mjs (npm run mapa)
+mapa-interactivo.html

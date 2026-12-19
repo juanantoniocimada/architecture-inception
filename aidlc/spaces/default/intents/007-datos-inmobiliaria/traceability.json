@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "✅ BD local y dev: la tabla existe con clave primaria, contiene exactamente la fila de ejemplo, y la migración es idempotente (reaplicarla no duplica ni rompe) sin tocar las demás tablas.",
+      "backlogItemIds": [
+        "HU-01-01",
+        "HU-01-02"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md",
+        "002_agency_profile.mysql.sql"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ API: `GET /api/v1/agency` devuelve los datos sembrados; un `PATCH /api/v1/admin/agency` válido modifica los campos y el GET posterior refleja el cambio; un PATCH inválido devuelve error de validación y no altera la fila.",
+      "backlogItemIds": [
+        "HU-02-01",
+        "HU-02-02"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ Admin (local primero): la pantalla de datos de la inmobiliaria precarga los valores actuales, guarda cambios y muestra confirmación/error sin perder el formulario.",
+      "backlogItemIds": [
+        "HU-03-01"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md",
+        "visual-evidence/V-02-admin-agency.png",
+        "visual-evidence/V-03-admin-guardado.png"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ Home pública (local primero): la ruta `''` muestra el nombre, la dirección completa, el teléfono, el email y el horario traídos de la API (ya no el placeholder «Datos de contacto no disponibles en la API.»), y al cambiar un dato en el admin la home lo refleja tras recargar.",
+      "backlogItemIds": [
+        "HU-03-02"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md",
+        "visual-evidence/V-01-home-contacto.png",
+        "visual-evidence/V-03-home-tras-editar.png",
+        "visual-evidence/final.png"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ Evidencia local: capturas de la home y del admin en `visual-evidence/` y vídeo final `.webm`/`.mp4` de la demostración (antes de desplegar), según `phases/construction.md`; pruebas y verificación gráfica solo con autorización del usuario.",
+      "backlogItemIds": [
+        "HU-04-01"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md",
+        "visual-evidence/V-01-home-contacto.png",
+        "visual-evidence/V-02-admin-agency.png",
+        "visual-evidence/V-03-admin-guardado.png",
+        "visual-evidence/final.png",
+        "visual-evidence/video-final.webm"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ Despliegue cert (dev): código commiteado/pusheado antes, migración aplicada una vez en dev, y en las URL dev la home pública muestra los datos y el admin (con su protección existente) permite editarlos con reflejo en la home; `/api/v1/admin/*` sigue sin acceso anónimo y `/docs` sin publicar.",
+      "backlogItemIds": [
+        "HU-04-02",
+        "HU-01-02",
+        "HU-02-02"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md",
+        "visual-evidence/V-04-home-contacto.png",
+        "visual-evidence/V-04-admin-agency.png"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ Sin regresión local: sin las variables nuevas el backend sigue arrancando contra la SQLite local con el comportamiento anterior.",
+      "backlogItemIds": [
+        "HU-02-01",
+        "HU-04-01"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    }
+  ]
+}

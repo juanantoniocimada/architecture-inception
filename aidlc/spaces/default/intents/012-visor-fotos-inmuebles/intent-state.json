@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "intentId": "012",
+  "phase": "DISCOVERY",
+  "status": "ACTIVE",
+  "sequence": 0,
+  "updatedAt": "2026-12-19T22:54:06.626Z",
+  "sourceEvent": "intent.opened"
+}

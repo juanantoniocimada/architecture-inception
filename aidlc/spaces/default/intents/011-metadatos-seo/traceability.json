@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "Se documenta qué campos SEO existen ya en la base nueva.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Se verifica si están conectados a API, admin y SSR.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "La base legacy solo se consulta para faltantes demostrados.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Cada valor recuperado desde legacy tiene evidencia de origen.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "No se duplican valores existentes correctamente.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Categorías, inmuebles, portada y páginas informativas generan metadatos SSR.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Se generan correctamente `<title>`, description y canonical.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "`meta_keywords` solo se conserva si la decisión y evidencia lo justifican.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Las discrepancias quedan documentadas.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Las URLs existentes no se analizan ni modifican.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    }
+  ]
+}

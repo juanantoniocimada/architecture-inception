@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "risks": [
+    {
+      "id": "RISK-001",
+      "title": "Despliegue desde Git incompleto por código sin publicar",
+      "description": "Observado: el frontal público tiene cambios sin commitear, el backend tiene Dockerfile nuevos sin commitear (y necesitará la adaptación S3), el admin no tiene repo ni commits y el compose aún no tiene una ubicación Git decidida desde la que Dokploy pueda construir todo. Consecuencia posible: Dokploy construye desde Git un código distinto (anterior o scaffold) al validado en local, o ni siquiera puede construir los contextos. Afecta a E0 y a la ruta A (DEC-002).",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Nada se despliega desde Git sin evidencia E0 de commits/pushes y de qué commit construye Dokploy; si se elige la ruta B, commitear deja de ser requisito previo del despliegue.",
+      "source": "intent.md#2. Contexto (observado) y DEC-002"
+    },
+    {
+      "id": "RISK-002",
+      "title": "BD SQLite de dev ausente, errónea o no persistente",
+      "description": "Observado: la BD no está en Git (repos públicos) y el backend abre SQLite con fileMustExist. Consecuencia posible: backend que no arranca, o datos inesperados si el volumen db-data no se siembra bien. Afecta a E3.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Sembrar una sola vez desde deploy/seed con db-init (DEC-004), verificar conteos (447 inmuebles; 7.154 imágenes referenciadas) y persistencia tras un redespliegue (E3/E8).",
+      "source": "intent.md#2. Contexto (observado), DEC-004 y E3"
+    },
+    {
+      "id": "RISK-003",
+      "title": "Fotos no disponibles en dev (sin S3 o adaptación incompleta)",
+      "description": "Observado: el backend sirve hoy las fotos desde filesystem (LEGACY_MEDIA_ROOT/MEDIA_ROOT) y el compose no monta ninguna carpeta de fotos; desplegado tal cual, /api/v1/media/:id daría 400. Además faltan 10 archivos referenciados. Afecta a E4/E6 y a DEC-005.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Montar MinIO en Dokploy con bucket ideal-casa-media, copiar las 7.144 fotos presentes conservando claves img/p/..., adaptar el backend a S3 y verificar conteo de objetos y una portada 200 image/jpeg (E4) antes de desplegar los frontales.",
+      "source": "intent.md#2. Contexto (observado), DEC-005 y E4"
+    },
+    {
+      "id": "RISK-004",
+      "title": "Exposición pública del admin sin autenticación",
+      "description": "Observado: los endpoints /api/v1/admin/* no tienen autenticación y el backend es exploratorio. Consecuencia posible: cualquiera con la URL temporal podría leer/modificar/borrar inmuebles en dev. Afecta a E6/E7 y a DEC-003.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "El admin no se expone con URL temporal salvo protección decidida en DEC-003 (solo local/túnel, basic auth o allowlist de IP); en el compose actual no tiene ruta pública y /docs no se publica.",
+      "source": "intent.md#2. Contexto (observado), DEC-003 y E7"
+    },
+    {
+      "id": "RISK-005",
+      "title": "Dev sin dominio propio ni HTTPS",
+      "description": "Observado: ningún dominio del usuario está dedicado a Ideal Casa y Traefik solo emite certificados para hosts que resuelven al VPS. Consecuencia posible: dev solo con los dominios temporales de Dokploy y sin validar el dominio final. Afecta a DEC-001.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Confirmar en DEC-001 el uso de dominios temporales de Dokploy para dev y dejar el dominio propio/DNS/HTTPS para cuando exista (fuera de este intent salvo decisión expresa).",
+      "source": "intent.md#6. Aspectos a concretar (DEC-001)"
+    },
+    {
+      "id": "RISK-006",
+      "title": "Huella SSH del VPS no verificada para la ruta B",
+      "description": "Observado: la huella SSH actual del VPS difiere de known_hosts y no ha podido contrastarse con una fuente oficial. Consecuencia posible: no usar SSH sin riesgo de MITM; la ruta B (rsync + compose standalone) queda bloqueada.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Confirmar la huella en hPanel antes de aceptar la nueva clave; mientras tanto, la vía API de Dokploy (DEC-002 ruta A) no necesita SSH.",
+      "source": "intent.md#2. Contexto (observado) y DEC-002"
+    },
+    {
+      "id": "RISK-007",
+      "title": "Fuga de secretos al operar por API o commitear",
+      "description": "Observado: las respuestas de la API de Dokploy incluyen variables env de aplicaciones (con secretos); el token API da acceso a la organización y el bucket MinIO necesitará credenciales. Consecuencia posible: credenciales en logs/chat o en un commit público (deploy/.env, credenciales S3).",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "Token y credenciales MinIO solo en deploy/.env (600, gitignored) y en el .env de Dokploy; nunca en código ni en este intent; filtrar siempre las salidas de la API (jq) y no imprimir valores env.",
+      "source": "intent.md#2. Contexto (observado)"
+    },
+    {
+      "id": "RISK-008",
+      "title": "Regresión local por las nuevas variables de entorno (S3/BACKEND_URL)",
+      "description": "Observado: el desarrollo local funciona hoy con filesystem (LEGACY_MEDIA_ROOT/MEDIA_ROOT) y proxy.conf.json a 127.0.0.1:3020. Consecuencia posible: si MEDIA_S3_* o BACKEND_URL se vuelven obligatorias o tienen defaults hacia Dokploy, el arranque local documentado se rompe. Afecta a HU-001, HU-003 y HU-011.",
+      "likelihood": "NO_EVALUADO",
+      "impact": "NO_EVALUADO",
+      "status": "ABIERTO",
+      "mitigation": "S3 solo se activa si MEDIA_S3_* está configurado (sin ello, filesystem como hoy) y BACKEND_URL tiene defecto compose http://backend:3000; se exige evidencia de regresión local sin esas variables antes de cerrar CONSTRUCTION.",
+      "source": "intent.md#2. Contexto (confirmado) y HU-011"
+    }
+  ]
+}

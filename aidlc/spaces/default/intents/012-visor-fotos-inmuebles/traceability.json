@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "El frontal permite visualizar todas las fotos de un inmueble.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "El admin permite visualizarlas con el mismo comportamiento principal.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "La imagen principal y las miniaturas funcionan correctamente.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "El lightbox se abre, navega y cierra correctamente.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Las imágenes conservan su orden.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "No se rompen las URLs ni la API actual.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "El visor funciona en móvil y escritorio.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "La implementación se valida con evidencias visuales en frontal y admin.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "No se inventan imágenes ni se modifican datos de inmuebles fuera del alcance.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    }
+  ]
+}

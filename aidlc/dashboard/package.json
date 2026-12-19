@@ -12,7 +12,8 @@
     "prebuild": "npm run intents",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "mapa": "node scripts/generate-map.mjs"
   },
   "prettier": {
     "printWidth": 100,
@@ -28,14 +29,16 @@
   },
   "private": true,
   "dependencies": {
-    "ajv": "^8.18.0",
-    "ajv-formats": "^3.0.1",
     "@angular/common": "^20.3.0",
     "@angular/compiler": "^20.3.0",
     "@angular/core": "^20.3.0",
     "@angular/forms": "^20.3.0",
     "@angular/platform-browser": "^20.3.0",
     "@angular/router": "^20.3.0",
+    "ajv": "^8.18.0",
+    "ajv-formats": "^3.0.1",
+    "cytoscape": "^3.35.1",
+    "marked": "^12.0.2",
     "mermaid": "^12.4.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

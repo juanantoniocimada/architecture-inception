@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "phase": "CONSTRUCTION",
+  "items": [
+    {
+      "type": "EPICA",
+      "id": "EP-01",
+      "title": "Datos de la inmobiliaria en base de datos",
+      "description": "Crear la tabla de la inmobiliaria (fila única) en la SQLite local y en el MySQL de dev, sembrada con datos inventados de ejemplo, sin tocar las tablas existentes.",
+      "areas": [
+        "Base de datos"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-01-01",
+          "title": "La SQLite local tiene la tabla de la inmobiliaria con la fila de ejemplo",
+          "description": "Migración aditiva 002 (script en ideal-casa-database/scripts/migrations/) y schema.sql sincronizado: tabla agency_profile con clave primaria que solo admite la fila id=1 y la fila de ejemplo inventada; aplicar a data/ideal-casa.sqlite con copia previa registrada en schema_migrations.",
+          "areas": [
+            "Base de datos"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "La tabla existe en la SQLite local con exactamente 1 fila (los valores de ejemplo de intent.md, sección 2).",
+            "Reaplicar la migración es idempotente: no duplica la fila, no errora y conserva los demás datos (conteos de properties y del resto de tablas sin cambios).",
+            "schema.sql permite recrear una BD nueva con la misma tabla y la misma fila de ejemplo."
+          ],
+          "dependsOn": []
+        },
+        {
+          "type": "HU",
+          "id": "HU-01-02",
+          "title": "La misma tabla existe en dev (MySQL) y en la semilla standalone",
+          "description": "Crear la tabla equivalente en el MySQL de dev con la misma fila de ejemplo (una sola vez, vía la migración MySQL del entorno dev) y regenerar la copia semilla deploy/seed/ideal-casa.sqlite desde la SQLite local ya migrada para el modo standalone.",
+          "areas": [
+            "Base de datos",
+            "Integración"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "En el MySQL de dev la tabla existe con la misma fila de ejemplo; reaplicar no la duplica.",
+            "deploy/seed/ideal-casa.sqlite contiene la tabla y la fila tras regenerarla, y conserva los conteos de properties/imágenes de la semilla anterior."
+          ],
+          "dependsOn": [
+            "HU-01-01"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "EP-02",
+      "title": "API de lectura pública y modificación administrativa",
+      "description": "El backend expone los datos de la inmobiliaria para lectura pública y lectura/modificación administrativa, con la escritura protegida como el resto de /api/v1/admin/*.",
+      "areas": [
+        "Backend"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-02-01",
+          "title": "GET público de los datos de la inmobiliaria",
+          "description": "GET /api/v1/agency devuelve { data: {...} } con nombre, calle, código postal, localidad, provincia, teléfono, email y horario de la fila única, igual en SQLite local y MySQL dev a través del adaptador de BD existente.",
+          "areas": [
+            "Backend"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "GET /api/v1/agency responde 200 con los valores de ejemplo sembrados, sin autenticación.",
+            "Sin variables DB_* el backend sigue arrancando contra la SQLite local (sin regresión) y con DB_* contra MySQL.",
+            "GET /api/v1/admin/agency devuelve los mismos datos y sigue tras la protección de /api/v1/admin/* en dev (401 sin credencial)."
+          ],
+          "dependsOn": [
+            "HU-01-01"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-02-02",
+          "title": "PATCH administrativo para modificar los datos",
+          "description": "PATCH /api/v1/admin/agency actualiza la fila única con DTO validado (campos de texto no vacíos con longitudes razonables y email con formato válido) y devuelve los datos resultantes; no existe endpoint público de escritura.",
+          "areas": [
+            "Backend"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Un PATCH válido modifica los campos y el GET posterior refleja el cambio exacto.",
+            "Un PATCH inválido (campo vacío o email no válido) devuelve error de validación y la fila queda sin cambios.",
+            "No hay POST/PATCH/PUT público para estos datos: solo existe bajo /api/v1/admin/."
+          ],
+          "dependsOn": [
+            "HU-02-01"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "EP-03",
+      "title": "Edición en el admin y muestra en la home",
+      "description": "El frontal admin permite editar los datos y la home del frontal público los muestra en la tarjeta de contacto existente.",
+      "areas": [
+        "Admin",
+        "Frontal"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-03-01",
+          "title": "Pantalla del admin para editar los datos de la inmobiliaria",
+          "description": "Nueva ruta lazy /agency en el frontal admin con acceso en la sidebar (y quick-link en el dashboard si encaja): formulario que precarga los valores actuales vía AdminApiService, guarda con PATCH y muestra confirmación o error sin perder los datos tecleados.",
+          "areas": [
+            "Admin"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Al abrir /agency los campos muestran los valores actuales de la API.",
+            "Guardar un cambio persiste el PATCH y muestra confirmación; al recargar, el formulario muestra el valor guardado.",
+            "Un error de validación del servidor se muestra en pantalla y el formulario conserva lo tecleado."
+          ],
+          "dependsOn": [
+            "HU-02-02"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-03-02",
+          "title": "La home muestra los datos en la tarjeta de contacto",
+          "description": "La tarjeta #contact de PropertyListPage sustituye el placeholder «Datos de contacto no disponibles en la API.» por nombre, dirección completa (calle, CP, localidad, provincia), teléfono, email y horario obtenidos de GET /api/v1/agency; si la llamada falla, la tarjeta degrada a texto genérico sin bloquear el listado.",
+          "areas": [
+            "Frontal"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "En la home se ven los valores actuales de la API y ya no aparece el placeholder.",
+            "Tras editar un dato en el admin, la home recargada muestra el nuevo valor.",
+            "Con el backend caído o el endpoint en error, el listado de inmuebles, categorías y filtros siguen funcionando."
+          ],
+          "dependsOn": [
+            "HU-02-01"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "EP-04",
+      "title": "Demostración en local y despliegue a cert (dev)",
+      "description": "Primero demostrar el resultado en local con evidencia visual; después desplegar a cert (dev) (mismo entorno DEV del intent 006) y verificarlo allí. Pruebas y verificación gráfica solo con autorización del usuario, según phases/construction.md.",
+      "areas": [
+        "Integración",
+        "Frontal",
+        "Admin"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-04-01",
+          "title": "Demostración en local con capturas y vídeo",
+          "description": "Con los servicios locales (backend 3000, frontal 4300, admin 4302), editar un dato desde el admin y mostrar que la home lo refleja; guardar capturas de home y admin y el vídeo final en visual-evidence/ del intent.",
+          "areas": [
+            "Integración",
+            "Frontal",
+            "Admin"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Existen visual-evidence/final.png (o equivalente por pantalla) y un vídeo .webm/.mp4 en visual-evidence/ enlazados desde audit.md con los criterios de visual-evidence.json.",
+            "La demostración local se enseñó al usuario antes de cualquier despliegue (evidencia en audit.md).",
+            "No se ejecutaron tests ni verificación gráfica sin autorización explícita del usuario."
+          ],
+          "dependsOn": [
+            "HU-03-01",
+            "HU-03-02"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-04-02",
+          "title": "Despliegue a cert (dev) y verificación pública",
+          "description": "Commits/pushes previos en backend, frontal y admin; despliegue en el entorno DEV de Dokploy del intent 006 (migración MySQL una vez vía HU-01-02) y verificación en las URL dev de home pública y admin protegido.",
+          "areas": [
+            "Integración"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Los commits/pushes necesarios son visibles antes del despliegue (sin commitear no hay despliegue desde Git).",
+            "En la URL dev pública la home muestra los datos de la inmobiliaria y un cambio hecho desde el admin dev se refleja tras recargar.",
+            "/api/v1/admin/* sigue devolviendo 401 sin credencial en dev y /docs no está publicado."
+          ],
+          "dependsOn": [
+            "HU-04-01",
+            "HU-01-02"
+          ]
+        }
+      ]
+    }
+  ]
+}

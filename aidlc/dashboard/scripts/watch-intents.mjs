@@ -7,13 +7,18 @@ const dashboardDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.u
 const repositoryDirectory = path.resolve(dashboardDirectory, '../..');
 const watchedRoots = [
   path.resolve(dashboardDirectory, '../spaces/default/intents'),
+  path.resolve(dashboardDirectory, '../spaces/default/memory'),
+  path.resolve(dashboardDirectory, '../engine'),
   path.resolve(repositoryDirectory, '../ideal-casa-database'),
   ...['admin', 'back', 'front', 'frontal2', 'web'].map((name) =>
     path.join(repositoryDirectory, name),
   ),
 ];
 const ignoredDirectories = new Set(['.git', 'node_modules', '.angular', 'dist', '.venv', 'data']);
-const generator = path.join(dashboardDirectory, 'scripts/generate-intents.mjs');
+const generators = [
+  path.join(dashboardDirectory, 'scripts/generate-intents.mjs'),
+  path.join(dashboardDirectory, 'scripts/generate-map.mjs'),
+];
 let lastSnapshot = '';
 let generationTimer;
 let generationRunning = false;
@@ -56,16 +61,26 @@ const runGenerator = () => {
     return;
   }
   generationRunning = true;
-  const child = spawn(process.execPath, [generator], { cwd: dashboardDirectory, stdio: 'inherit' });
-  child.on('error', (error) => console.error('No se pudo regenerar el índice de intents:', error));
-  child.on('exit', (code) => {
-    generationRunning = false;
-    if (code !== 0) console.error(`El generador de intents terminó con código ${code}.`);
-    if (generationRequestedWhileRunning) {
-      generationRequestedWhileRunning = false;
-      scheduleGeneration();
+  const runNext = (index) => {
+    if (index >= generators.length) {
+      generationRunning = false;
+      if (generationRequestedWhileRunning) {
+        generationRequestedWhileRunning = false;
+        scheduleGeneration();
+      }
+      return;
     }
-  });
+    const child = spawn(process.execPath, [generators[index]], { cwd: dashboardDirectory, stdio: 'inherit' });
+    child.on('error', (error) => {
+      console.error('No se pudo regenerar con ' + generators[index] + ':', error);
+      runNext(index + 1);
+    });
+    child.on('exit', (code) => {
+      if (code !== 0) console.error(`El generador ${generators[index]} terminó con código ${code}.`);
+      runNext(index + 1);
+    });
+  };
+  runNext(0);
 };
 
 const scheduleGeneration = () => {
@@ -74,7 +89,7 @@ const scheduleGeneration = () => {
 };
 
 lastSnapshot = await snapshot();
-console.log('Observando intents, evidencias, scripts SQL y código del proyecto…');
+console.log('Observando motor, memoria, intents, evidencias, scripts SQL y código del proyecto (regenera dashboard y mapa interactivo)…');
 setInterval(async () => {
   try {
     const currentSnapshot = await snapshot();

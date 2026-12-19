@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "DEC-001",
+      "question": "¿Registramos una sola inmobiliaria (fila única) o varias oficinas?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Una inmobiliaria (fila unica)"
+    },
+    {
+      "id": "DEC-002",
+      "question": "¿Qué campos incluimos en la tabla? Propuesta: nombre, calle0214 y número, código postal, localidad, provincia, teléfono, email y horario",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Minimo recomendado: nombre, calle y numero, codigo postal, localidad, provincia, telefono, email y horario"
+    },
+    {
+      "id": "DEC-003",
+      "question": "¿Aceptamos datos inventados de ejemplo (calle genérica en Ronda, teléfonos/email ficticios) para sembrar, sustituibles luego en el admin?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Si, inventa ejemplo: calle generica en Ronda y telefonos/email ficticios, sustituibles en el admin"
+    },
+    {
+      "id": "DEC-004",
+      "question": "¿Mostramos los datos solo en la tarjeta de contacto de la home (sustituyendo el placeholder), o también en pie/cabecera/detalle?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Solo tarjeta de contacto de la home sustituyendo el placeholder"
+    },
+    {
+      "id": "DEC-005",
+      "question": "¿El despliegue a cert (dev) es el mismo entorno DEV de Dokploy del intent 006?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Si, mismo DEV de Dokploy del intent 006"
+    }
+  ]
+}

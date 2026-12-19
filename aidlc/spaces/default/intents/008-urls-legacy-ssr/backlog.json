@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "phase": "SPECIFICATION",
+  "items": [
+    {
+      "type": "HU",
+      "id": "HU-008-01",
+      "title": "Resolver fichas por URL legacy sin ambigüedad",
+      "description": "Adaptar el contrato backend de slug a la correspondencia acordada, conservando datos fuente y reglas de publicación.",
+      "areas": [
+        "Backend",
+        "Base de datos"
+      ],
+      "status": "HECHA",
+      "acceptanceCriteria": [
+        "Cada slug del inventario devuelve la identidad acordada.",
+        "Los cinco grupos duplicados siguen una resolución documentada; no se elige la primera fila arbitrariamente.",
+        "Los inactivos y slugs inexistentes siguen la política HTTP acordada."
+      ],
+      "dependsOn": []
+    },
+    {
+      "type": "HU",
+      "id": "HU-008-02",
+      "title": "Servir categorías con sus relaciones reales",
+      "description": "Implementar resolución exacta de categoría y consulta de inmuebles según relaciones y descendientes acordados.",
+      "areas": [
+        "Backend",
+        "Base de datos"
+      ],
+      "status": "HECHA",
+      "acceptanceCriteria": [
+        "Una categoría se identifica por su slug original exacto.",
+        "La selección de inmuebles respeta la pertenencia y política de descendientes acordadas.",
+        "Paginación, filtros y estado de publicación no mezclan categorías."
+      ],
+      "dependsOn": []
+    },
+    {
+      "type": "HU",
+      "id": "HU-008-03",
+      "title": "Navegar por categorías y fichas con las rutas antiguas",
+      "description": "Integrar rutas Angular de categorías con su cadena jerárquica de slugs y fichas /{slug}.html; actualizar enlaces internos.",
+      "areas": [
+        "Frontend",
+        "Integración"
+      ],
+      "status": "HECHA",
+      "acceptanceCriteria": [
+        "Las rutas conservan la jerarquía completa de categorías, extensiones, barras y paginación ?p= observadas.",
+        "Acceso directo, recarga y navegación muestran la entidad correcta.",
+        "Los enlaces de portada, listados y fichas utilizan las URLs legacy en el dominio configurado."
+      ],
+      "dependsOn": [
+        "HU-008-01",
+        "HU-008-02"
+      ]
+    },
+    {
+      "type": "HU",
+      "id": "HU-008-04",
+      "title": "Publicar información, blog y contacto en sus URLs originales",
+      "description": "Implementar los contenidos y comportamiento inventariados sin recrear funciones de cuenta o carrito.",
+      "areas": [
+        "Frontend",
+        "Backend"
+      ],
+      "status": "HECHA",
+      "acceptanceCriteria": [
+        "Las páginas incluidas conservan rutas y parámetros que identifican el contenido.",
+        "Los textos y artículos tienen procedencia documentada; no se usan contenidos inventados como migración.",
+        "Contacto cumple el comportamiento acordado y no envía mensajes reales durante comprobaciones sin autorización."
+      ],
+      "dependsOn": []
+    },
+    {
+      "type": "HU",
+      "id": "HU-008-05",
+      "title": "Renderizar contenido y metadatos desde el servidor",
+      "description": "Conectar build y runtime Angular SSR con obtención de datos y metadatos por página.",
+      "areas": [
+        "Frontend",
+        "Integración"
+      ],
+      "status": "HECHA",
+      "acceptanceCriteria": [
+        "GET sin JavaScript contiene contenido específico y metadatos de portada, categoría, ficha y páginas incluidas.",
+        "Canonical y sitemap usan el dominio configurado y solo rutas publicables.",
+        "No se accede a APIs exclusivas del navegador durante renderizado en servidor."
+      ],
+      "dependsOn": [
+        "HU-008-03",
+        "HU-008-04"
+      ]
+    },
+    {
+      "type": "HU",
+      "id": "HU-008-06",
+      "title": "Aplicar estados HTTP y redirecciones acordados",
+      "description": "Sustituir el fallback indiscriminado a portada por respuestas y redirecciones explícitas.",
+      "areas": [
+        "Frontend",
+        "Backend"
+      ],
+      "status": "HECHA",
+      "acceptanceCriteria": [
+        "Las URLs inexistentes responden HTTP 404 real.",
+        "Rutas por ID, inicio alternativo, inactivos, cuenta y carrito siguen la política documentada.",
+        "Las redirecciones conservan parámetros relevantes y no producen bucles ni destinos en el dominio antiguo por error.",
+        "Un fallo de backend no se convierte en HTML vacío con estado 200."
+      ],
+      "dependsOn": [
+        "HU-008-05"
+      ]
+    },
+    {
+      "type": "HU",
+      "id": "HU-008-07",
+      "title": "Desplegar el runtime SSR en DEV",
+      "description": "Adaptar el contenedor estático actual al runtime SSR y desplegar mediante el entorno DEV verificado.",
+      "areas": [
+        "Infraestructura",
+        "Frontend",
+        "Integración"
+      ],
+      "status": "HECHA",
+      "acceptanceCriteria": [
+        "Build y pipeline finalizan correctamente con evidencia real.",
+        "El dominio DEV sirve HTML SSR, API y recursos sin romper los datos y fotos existentes.",
+        "Configuración y rollback están documentados sin secretos.",
+        "No se modifica el dominio ni el despliegue de producción."
+      ],
+      "dependsOn": [
+        "HU-008-06"
+      ]
+    },
+    {
+      "type": "HU",
+      "id": "HU-008-08",
+      "title": "Verificar equivalencia de URLs y SSR en DEV",
+      "description": "Automatizar comprobaciones del inventario acordado y registrar demostración visual tras autorización.",
+      "areas": [
+        "Pruebas",
+        "Frontend",
+        "Integración"
+      ],
+      "status": "HECHA",
+      "acceptanceCriteria": [
+        "El informe relaciona cada URL del inventario con resultado HTTP e identidad del contenido.",
+        "Las pruebas cubren duplicados, inactivos, categorías, parámetros, redirecciones y 404 según las decisiones acordadas.",
+        "El HTML inicial contiene contenido y metadatos sin ejecución de JavaScript.",
+        "Capturas y vídeo de las rutas acordadas quedan enlazados en el intent sin sustituir las pruebas HTTP."
+      ],
+      "dependsOn": [
+        "HU-008-07"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "✅ E0 Código: commits/pushes necesarios visibles antes de un despliegue desde Git (o estado equivalente si la ruta es B); sin commitear no hay despliegue desde Git.",
+      "backlogItemIds": [
+        "HU-004",
+        "HU-008"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ E1 Backend+MinIO: pipelines terminados bien en Dokploy (done/success, logs sin error), backend healthy y sin puertos públicos.",
+      "backlogItemIds": [
+        "HU-005",
+        "HU-008"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ E2 Backend en URL temporal: `GET /api/v1/categories` = 200 y `GET /api/v1/properties?pageSize=1` devuelve inmuebles (conteos > 0).",
+      "backlogItemIds": [
+        "HU-008"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ E3 BD: servicio MySQL dedicado en Dokploy con la semilla migrada una vez; conteos properties=447 e imágenes referenciadas=7.154, mantenidos tras un redespliegue.",
+      "backlogItemIds": [
+        "HU-006",
+        "HU-013",
+        "HU-012"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ E4 Fotos S3/MinIO: bucket `ideal-casa-media` creado; 7.144 objetos con claves `img/p/...`; lista de las 10 referencias sin archivo; `GET /api/v1/media/:id` de una portada = 200 `image/jpeg` (y, si entra el admin, subida/borrado de foto nueva reflejados en el bucket).",
+      "backlogItemIds": [
+        "HU-001",
+        "HU-002",
+        "HU-007",
+        "HU-010"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ E5 Frontales: `.env` con `BACKEND_URL` = URL temporal del backend de E2 (mostrar solo la variable, nunca secretos) y pipelines terminados bien.",
+      "backlogItemIds": [
+        "HU-003",
+        "HU-009"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ E6 Frontales en URL temporal: cargan mostrando datos y fotos (capturas en `visual-evidence/` y vídeo final `.webm`/`.mp4` en `visual-evidence/`, peticiones `/api/v1` = 200, consola sin errores CORS/red); si entra el admin, su pantalla inicial con datos.",
+      "backlogItemIds": [
+        "HU-009",
+        "HU-010",
+        "HU-011"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md",
+        "visual-evidence/E6-frontal-publico-listado.jpg",
+        "visual-evidence/E6-frontal-detalle.png",
+        "visual-evidence/E6-admin-panel.png",
+        "visual-evidence/E6-network-frontend.png",
+        "visual-evidence/E6-network-frontend.txt",
+        "visual-evidence/video-final.mp4"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ E7 Seguridad/rutas: backend y MinIO sin puertos públicos; admin no público o protegido según DEC-003; `/docs` no público.",
+      "backlogItemIds": [
+        "HU-003",
+        "HU-005",
+        "HU-010"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "✅ E8 Rollback: un redespliegue desde el compose mantiene BD y bucket, y el rollback está documentado en `deploy/README.md`.",
+      "backlogItemIds": [
+        "HU-011",
+        "HU-012"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    }
+  ]
+}

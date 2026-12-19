@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "DEC-001",
+      "question": "¿Hasta DEV significa llegar a CONSTRUCTION o desplegar en el entorno DEV?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Desplegar en entorno DEV"
+    },
+    {
+      "id": "DEC-002",
+      "question": "¿Las funciones de cuenta y carrito de PrestaShop entran en este intent o se limita a contenido inmobiliario, páginas informativas, blog y contacto?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Solo web inmobiliaria; sin cuenta ni carrito. Respuesta a sus URLs pendiente."
+    },
+    {
+      "id": "DEC-003",
+      "question": "¿Las fichas de inmuebles inactivos deben seguir ocultas con HTTP 404, como en el backend actual, o mostrarse como no disponibles?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "specification.md#Pendientes que impiden cerrar la especificación",
+      "resolution": "Mostrar ficha como no disponible, excluida de listados activos."
+    },
+    {
+      "id": "DEC-004",
+      "question": "¿Conservar para los cinco slugs duplicados los IDs locales que sirve hoy el legacy (393, 4, 405, 304, 394), manteniendo las otras filas sin borrar ni asignarles nuevas URLs públicas en este intent?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "live-url-findings.md#Identidad de las cinco URLs duplicadas",
+      "resolution": "Mantener datos duplicados y correspondencias públicas observadas como en legacy, sin fusionar ni crear nuevas URLs."
+    },
+    {
+      "id": "DEC-005",
+      "question": "¿Las URLs excluidas de cuenta y carrito deben responder 404 o redirigir a la portada?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "specification.md#Contrato de rutas",
+      "resolution": "Las URLs de cuenta y carrito responderán 404 con navegación hacia la web inmobiliaria."
+    }
+  ]
+}

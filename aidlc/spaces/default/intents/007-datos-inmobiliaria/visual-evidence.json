@@ -1,0 +1,29 @@
+{
+  "viewport": { "width": 1440, "height": 900 },
+  "criteria": [
+    {
+      "id": "V-01",
+      "application": "Frontal público local",
+      "route": "/ (tarjeta #contact)",
+      "expected": "La tarjeta de contacto muestra nombre, dirección completa (calle, código postal, localidad, provincia), teléfono, email y horario traídos de la API; ya no aparece el placeholder «Datos de contacto no disponibles en la API.»."
+    },
+    {
+      "id": "V-02",
+      "application": "Admin local",
+      "route": "/agency",
+      "expected": "El formulario de datos de la inmobiliaria está precargado con los valores actuales de la BBDD y permite editarlos y guardar."
+    },
+    {
+      "id": "V-03",
+      "application": "Frontal público local tras editar en el admin",
+      "route": "/",
+      "expected": "El vídeo final muestra un cambio de un dato (p. ej. el teléfono) hecho en el admin y su reflejo en la tarjeta de contacto de la home tras recargar."
+    },
+    {
+      "id": "V-04",
+      "application": "Frontal público y admin en cert (dev)",
+      "route": "/ y /agency (URL dev)",
+      "expected": "Tras el despliegue, la home dev muestra los datos de la inmobiliaria y el admin dev (con su protección) permite editarlos."
+    }
+  ]
+}

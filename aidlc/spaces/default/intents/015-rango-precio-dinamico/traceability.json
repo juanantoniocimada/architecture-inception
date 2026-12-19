@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "El texto del rango cambia cuando el usuario modifica el filtro.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "Los valores mínimo y máximo mostrados coinciden con la selección actual.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "El texto no permanece fijo en `Rango: 0 € - 330.000 €` cuando la selección cambia.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "El filtro aplicado y el rango informativo representan los mismos valores.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "El comportamiento funciona en escritorio y móvil.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    }
+  ]
+}

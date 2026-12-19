@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "phase": "CONSTRUCTION",
+  "items": [
+    {
+      "type": "EPICA",
+      "id": "EP-01",
+      "title": "Adaptación de código para S3 y BACKEND_URL",
+      "description": "Preparar el backend para servir y gestionar fotos desde MinIO privado y los frontales para consumir el backend por BACKEND_URL, sin cambiar las URLs que ya consume el frontal.",
+      "areas": [
+        "Backend",
+        "Frontal",
+        "Integración"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-001",
+          "title": "El backend lee las fotos legacy desde MinIO privado",
+          "description": "Adaptar GET /api/v1/media/:id para que, con S3 configurado, lea el objeto legacy por original_path desde el bucket privado; sin configuración S3 se mantiene el comportamiento filesystem local.",
+          "areas": [
+            "Backend"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Con MEDIA_S3_ENDPOINT, bucket y credenciales configurados, una foto legacy se sirve 200 image/jpeg desde el bucket usando su original_path como clave.",
+            "Sin configuración S3, el comportamiento filesystem local (LEGACY_MEDIA_ROOT/MEDIA_ROOT) se mantiene sin cambios y ninguna variable MEDIA_S3_* es obligatoria en local.",
+            "La API sigue devolviendo url /api/v1/media/:id en serializeImage; el frontal no cambia."
+          ],
+          "dependsOn": []
+        },
+        {
+          "type": "HU",
+          "id": "HU-002",
+          "title": "El backend escribe y borra fotos nuevas en S3",
+          "description": "Adaptar la subida y el borrado de imágenes del admin para usar S3 cuando esté configurado: PutObject para uploads y DeleteObject solo para ficheros con storage_key.",
+          "areas": [
+            "Backend"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Subir una imagen desde el admin crea el objeto uploads/<uuid>.<ext> en el bucket y su fila con storage_key.",
+            "Borrar una foto nueva elimina su fila y su objeto S3; borrar una legacy elimina solo su fila/relación y conserva el objeto legacy en el bucket.",
+            "Si la operación S3 falla, no se deja una fila apuntando a un objeto inexistente ni un objeto huérfano sin fila."
+          ],
+          "dependsOn": [
+            "HU-001"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-003",
+          "title": "Los nginx de los frontales parametrizan BACKEND_URL",
+          "description": "Convertir el proxy /api/ de público y admin en plantilla con BACKEND_URL (defecto http://backend:3000 en red interna) para poder apuntarlo a la URL temporal del backend en Dokploy sin tocar el código Angular.",
+          "areas": [
+            "Frontal",
+            "Integración"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Las plantillas nginx de público y admin resuelven BACKEND_URL en arranque (envsubst) con defecto http://backend:3000.",
+            "Con BACKEND_URL = URL temporal del backend, las peticiones /api/v1 del frontal responden sin cambios en Angular ni errores CORS.",
+            "En local, ng serve con proxy.conf.json a 127.0.0.1:3020 queda intacto; BACKEND_URL solo aplica al nginx de producción/Dokploy.",
+            "El nginx del frontal público devuelve 404 para /api/v1/admin/ para impedir el bypass de las rutas admin a través del frontal público."
+          ],
+          "dependsOn": []
+        },
+        {
+          "type": "HU",
+          "id": "HU-004",
+          "title": "Publicar en Git todo el código necesario para el despliegue",
+          "description": "Commitear y publicar backend (Dockerfile y adaptación S3), frontal público (sus cambios actuales sin commitear y nginx con BACKEND_URL) y admin (repositorio remoto nuevo con su primer commit), y decidir la ubicación Git del compose para que Dokploy construya todo desde Git sin rutas locales de este workspace.",
+          "areas": [
+            "Integración"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "E0: backend publicado incluye Dockerfile y adaptación S3; frontal público publicado incluye sus cambios actuales y nginx con BACKEND_URL; el admin tiene repositorio remoto nuevo con primer commit (Dockerfile y nginx) y compila sin cambios funcionales.",
+            "El compose de Dokploy vive en una ubicación Git decidida que permite construir todos los servicios desde Git, sin ficheros .env, BD ni fotos.",
+            "Al desplegar se verifica contra qué commit construye Dokploy para cada servicio."
+          ],
+          "dependsOn": [
+            "HU-001",
+            "HU-002",
+            "HU-003"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-013",
+          "title": "El backend puede usar el MySQL de Dokploy sin romper el local SQLite",
+          "description": "Añadir al backend una rama de acceso a datos MySQL (driver async mysql2) que se activa solo con las variables DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME (mismo naming que fuerteguagua); sin esas variables se mantiene SQLite (better-sqlite3) exactamente como hoy. Incluir el script de conversión de una SQLite dada a SQL de carga MySQL, sin credenciales.",
+          "areas": [
+            "Backend",
+            "Base de datos"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Con DB_* configuradas, el backend lee y escribe en MySQL y los conteos coinciden con la SQLite de origen (447 propiedades, 7.154 imágenes referenciadas).",
+            "Sin DB_*, el comportamiento SQLite local queda intacto (regresión HU-011); subir y borrar fotos del admin sigue creando/eliminando objetos S3 (HU-002).",
+            "El script de conversión produce la carga MySQL desde una SQLite de entrada verificable por conteos, sin secretos, y la carga en Dokploy se hace una sola vez (HU-006)."
+          ],
+          "dependsOn": [
+            "HU-001",
+            "HU-002"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "EP-02",
+      "title": "Datos dev en Dokploy: BD sembrada y fotos en MinIO",
+      "description": "Dejar en Dokploy la persistencia de dev: servicio MySQL dedicado (patrón fuerteguagua) con la semilla migrada una sola vez y bucket MinIO privado en volumen gestionado por Dokploy, sin dependencias finales del host.",
+      "areas": [
+        "Base de datos",
+        "Integración"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-005",
+          "title": "El compose añade el servidor S3 interno (Garage) y variables S3 del backend",
+          "description": "Añadir al stack de Dokploy el servicio Garage (S3) sin puertos ni rutas públicas, su volumen persistente y las variables del backend (MEDIA_S3_* y DB_*) solo desde el env de Dokploy; crear el bucket ideal-casa-media. Sin db-init ni bind mounts del host en la topología final.",
+          "areas": [
+            "Integración",
+            "Backend"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Garage (S3) solo es alcanzable en la red interna como http://garage:3900 por el backend; no publica puertos ni etiquetas Traefik.",
+            "El backend recibe MEDIA_S3_ENDPOINT, bucket, credenciales S3 y DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME solo desde el env de Dokploy (nunca en Git); DB_HOST es el servicio MySQL en la red interna de Dokploy.",
+            "El bucket ideal-casa-media existe y es privado (sin política pública) tras el arranque/init, en el volumen garage-data gestionado por Dokploy.",
+            "Ningún servicio final depende de rutas del host: /opt/ideal-casa se retira tras la carga inicial y todo el estado vive en servicios/volúmenes de Dokploy replicables en otro VPS."
+          ],
+          "dependsOn": [
+            "HU-001",
+            "HU-002"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-006",
+          "title": "Crear el servicio MySQL en Dokploy y migrar la semilla una vez",
+          "description": "Dar de alta en Dokploy un servicio MySQL dedicado (mysql:8, como «bd» de fuerteguagua) en el proyecto ideal-casa y cargar una sola vez los datos convertidos desde la semilla SQLite actual, fuera de Git; en redespliegues la BD (servicio persistente) no se re-siembra ni se sobrescribe.",
+          "areas": [
+            "Base de datos",
+            "Integración"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "El servicio MySQL existe en Dokploy (estado done) en el proyecto ideal-casa, con su volumen de datos propio; ninguna credencial va en Git ni en el intent.",
+            "La BD migrada devuelve properties=447 e imágenes referenciadas=7.154 (E3), verificados contra el servicio MySQL.",
+            "El refresco manual queda documentado (nuevo volcado SQLite → conversión → recarga controlada); nunca hay sobrescritura automática y la BD no entra en Git.",
+            "Verificada la migración, la semilla SQLite de /opt/ideal-casa/seed se retira del host."
+          ],
+          "dependsOn": [
+            "HU-005"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-007",
+          "title": "Subir las fotos del catálogo al bucket S3 (Garage)",
+          "description": "Copiar al bucket S3 (Garage), desde dentro del propio stack de Dokploy (servicio init de espejo), las fotos referenciadas que existen en local, conservando sus claves img/p/..., y documentar las que faltan; el staging temporal del host se retira tras la carga.",
+          "areas": [
+            "Integración",
+            "Pruebas"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "El bucket, en el volumen garage-data gestionado por Dokploy, contiene 7.144 objetos con claves img/p/... correspondientes a las referencias presentes en local.",
+            "Las 10 referencias sin archivo quedan listadas explícitamente como faltantes (sin inventar ficheros).",
+            "Una portada de muestra se sirve 200 image/jpeg a través de /api/v1/media/:id (E4) y /opt/ideal-casa/photos ya no existe en el host."
+          ],
+          "dependsOn": [
+            "HU-005"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "EP-03",
+      "title": "Despliegue dev en Dokploy por el orden obligatorio",
+      "description": "Desplegar primero backend, BD y fotos esperando pipelines correctos y, solo después, configurar BACKEND_URL y desplegar los frontales con dominios temporales.",
+      "areas": [
+        "Integración",
+        "Frontal",
+        "Backend"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-008",
+          "title": "Desplegar backend y MinIO en Dokploy y esperar pipeline correcto",
+          "description": "Con los commits necesarios publicados (E0), desplegar backend+MinIO en Dokploy, esperar estado done/healthy y comprobar la URL temporal del backend.",
+          "areas": [
+            "Integración",
+            "Backend"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "E0: los commits/pushes necesarios están visibles antes del despliegue desde Git.",
+            "E1: pipeline de backend terminado bien (done/success, logs sin error) y backend healthy, sin puertos públicos directos.",
+            "E2: la URL temporal del backend responde 200 en /api/v1/categories y devuelve inmuebles en /api/v1/properties con conteos > 0."
+          ],
+          "dependsOn": [
+            "HU-004",
+            "HU-005",
+            "HU-006",
+            "HU-007",
+            "HU-013"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-009",
+          "title": "Desplegar el frontal público con la URL temporal del backend",
+          "description": "Configurar BACKEND_URL del frontal público con la URL temporal del backend verificada (E2) y desplegarlo esperando su pipeline correcto.",
+          "areas": [
+            "Frontal",
+            "Integración"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "E5: la configuración del frontal muestra BACKEND_URL = URL temporal del backend (sin secretos) y su pipeline termina bien.",
+            "E6: el frontal público carga en su URL temporal mostrando datos y fotos, con peticiones /api/v1 = 200 y sin errores CORS/red en consola."
+          ],
+          "dependsOn": [
+            "HU-008",
+            "HU-003"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-010",
+          "title": "Desplegar el admin con URL temporal y basic auth",
+          "description": "Desplegar el frontal admin en su URL temporal protegido con basic auth en Traefik para la UI y para /api/v1/admin/*, sin bypass por la URL pública del backend.",
+          "areas": [
+            "Frontal",
+            "Integración"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Sin credenciales, la UI admin y /api/v1/admin/* responden 401, también al llamar a la URL pública del backend (sin bypass).",
+            "Con credenciales válidas (solo en env de Dokploy), el admin carga con datos y su API admin responde.",
+            "Subir y borrar una foto nueva desde el admin se refleja en el bucket (objeto uploads/... creado y eliminado)."
+          ],
+          "dependsOn": [
+            "HU-004",
+            "HU-008"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "EPICA",
+      "id": "EP-04",
+      "title": "Verificación con evidencias y rollback",
+      "description": "Demostrar con evidencia guardada en el intent que cada paso E0-E8 se cumple y que un redespliegue mantiene BD y bucket, con rollback documentado.",
+      "areas": [
+        "Pruebas"
+      ],
+      "status": "HECHA",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-011",
+          "title": "Registrar las evidencias E0-E8 en el intent",
+          "description": "Guardar en audit.md (y visual-evidence/ cuando aplique) la evidencia de cada paso del despliegue dev; lo no obtenible se registra BLOCKED con motivo.",
+          "areas": [
+            "Pruebas"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Cada criterio E0-E8 tiene evidencia reproducible enlazada en el intent o consta como BLOCKED con motivo (nunca se da por hecho sin evidencia).",
+            "Regresión local: sin variables MEDIA_S3_*, BACKEND_URL ni DB_* (SQLite por defecto), el arranque local documentado (backend con LEGACY_MEDIA_ROOT y frontal con proxy a 127.0.0.1:3020) sigue sirviendo categorías, propiedades y fotos igual que antes de los cambios; ninguna conexión local se rompe por los defaults de .env.",
+            "Al finalizar CONSTRUCTION: capturas de los frontales dev (datos y fotos) y un vídeo final (.webm/.mp4) de la demostración en visual-evidence/, enlazados desde audit.md y visibles en el dashboard, sin secretos ni datos sensibles."
+          ],
+          "dependsOn": [
+            "HU-009",
+            "HU-010"
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-012",
+          "title": "Comprobar persistencia tras redespliegue y documentar rollback",
+          "description": "Redesplegar el stack dev y verificar que BD y bucket se mantienen, dejando el procedimiento de rollback/operación documentado.",
+          "areas": [
+            "Pruebas",
+            "Integración"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Tras un redespliegue, los conteos de BD (E3) y el conteo de objetos del bucket (E4) se mantienen.",
+            "deploy/README.md documenta operación y rollback (incl. refresco manual de BD y re-sembrado de fotos) y queda enlazado desde audit.md."
+          ],
+          "dependsOn": [
+            "HU-011"
+          ]
+        }
+      ]
+    }
+  ]
+}

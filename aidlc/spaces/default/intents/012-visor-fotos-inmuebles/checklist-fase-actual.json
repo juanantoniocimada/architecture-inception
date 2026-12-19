@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "phase": "DISCOVERY",
+  "checks": [
+    {
+      "id": "problem-and-evidence",
+      "description": "El problema y la evidencia inicial están documentados.",
+      "status": "PENDING",
+      "evidence": ""
+    }
+  ]
+}

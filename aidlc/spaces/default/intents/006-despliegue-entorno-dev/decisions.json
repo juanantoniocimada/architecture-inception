@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "DEC-001",
+      "question": "¿Confirmamos dominios temporales de Dokploy para dev (sin dominio propio por ahora) y si el backend necesita URL temporal pública además de la interna del proxy?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Sí. Dominios temporales de Dokploy para dev, sin dominio propio por ahora. El backend tendrá además URL temporal pública para E2 y para el BACKEND_URL de los frontales, aceptando que en dev expone también /api/v1/admin/* del mismo backend; la entrada/protección del admin como frontal sigue en DEC-003."
+    },
+    {
+      "id": "DEC-002",
+      "question": "¿Ruta A (Dokploy desde Git/compose por API) o ruta B (SSH standalone, que requiere verificar la huella SSH en hPanel)?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Ruta A. Dokploy desde Git/compose por API, sin SSH. Antes de desplegar, evidencia E0 de commits/pushes de lo necesario y verificacion de que commit construye Dokploy."
+    },
+    {
+      "id": "DEC-003",
+      "question": "¿Entra el admin en dev con URL temporal y con qué protección: solo local/túnel, basic auth o allowlist de IP?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "El frontal admin si entra en dev con URL temporal, protegido con basic auth en Traefik en la UI admin y en las rutas /api/v1/admin/*. La credencial vive solo en el env de Dokploy y el diseno debe impedir el bypass llamando a la URL publica del backend sin auth. Antes del despliegue se crea repo/commit del admin (E0) y se evidencia 401 sin credencial y carga con credencial."
+    },
+    {
+      "id": "DEC-004",
+      "question": "¿Se siembra en dev la copia actual de la BD (447 inmuebles), cómo se refrescará y con qué mecanismo en el volumen de Dokploy?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Se siembra en dev la copia actual (447 inmuebles; 7.154 imagenes referenciadas) una sola vez en el volumen db-data, fuera de Git. Mecanismo: db-init con la semilla en el host de Dokploy (canal exacto a decidir en DESIGN; nunca la BD en un repo publico). Refresco manual y controlado, sin sobrescritura automatica en cada despliegue. Evidencia E3 de conteos y persistencia tras redespliegue."
+    },
+    {
+      "id": "DEC-005",
+      "question": "¿Fotos en MinIO privado servido por el backend a través de /api/v1/media/:id (propuesto) o en bucket público con URL propia, incluyendo adaptar el backend a S3?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "MinIO privado en Dokploy (bucket ideal-casa-media, red interna sin puerto publico), servido por el backend a traves de /api/v1/media/:id. El backend se adapta a S3: legacy por original_path y uploads por storage_key (PutObject/DeleteObject). Credenciales solo en env de Dokploy. Evidencia E4: 7.144 objetos con claves img/p/..., 10 faltantes documentadas y portada 200 image/jpeg."
+    },
+    {
+      "id": "DEC-006",
+      "question": "¿Rectificamos en CONSTRUCTION: BD en servicio MySQL dedicado de Dokploy como fuerteguagua «bd» (mysql:8; migración única SQLite→MySQL HU-013/HU-006, SQLite intacto en local) y fotos en MinIO dentro de Dokploy en el volumen minio-data con subida desde el propio stack y retirada de /opt/ideal-casa como dependencia final, por ser lo sencillo y portable a otro VPS?",
+      "requiresUser": true,
+      "status": "RESOLVED",
+      "source": "intent.md#6. Aspectos a concretar",
+      "resolution": "Sí, anotado: rectificamos en CONSTRUCTION. BD en servicio MySQL dedicado de Dokploy como fuerteguagua bd (mysql:8; migración única SQLite→MySQL HU-013/HU-006, SQLite intacto en local) y fotos en MinIO dentro de Dokploy en el volumen minio-data con subida desde el propio stack y retirada de /opt/ideal-casa como dependencia final, por ser lo sencillo y portable a otro VPS. Lo construido se rectifica y se sigue hacia delante."
+    }
+  ]
+}

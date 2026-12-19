@@ -1,0 +1,10 @@
+[
+  {"url":"/","status":200,"hasTitle":true,"hasH1":true},
+  {"url":"/pisos-ronda/","status":200,"hasTitle":true,"hasH1":true},
+  {"url":"/pisos-ronda/alquilar-piso-ronda/","status":200,"hasTitle":true,"hasH1":true},
+  {"url":"/alquilar-piso-ronda-632.html","status":200,"hasTitle":true,"hasH1":true},
+  {"url":"/quienes-somos.htm","status":200,"hasTitle":true,"hasH1":true},
+  {"url":"/contactenos","status":200,"hasTitle":true,"hasH1":true},
+  {"url":"/sitemap.xml","status":200,"hasTitle":false,"hasH1":false},
+  {"url":"/no-existe-xyz","status":404,"hasTitle":true,"hasH1":true}
+]

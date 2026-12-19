@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "**AC-01:** La zona DNS actual queda inventariada y respaldada sin secretos.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**AC-02:** `ideal-casa.es` está configurado en Dokploy con HTTPS válido.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**AC-03:** HTTP redirige a HTTPS en Traefik sin bucles.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**AC-04:** El frontend Angular SSR funciona desde el dominio real.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**AC-05:** Las URLs verificadas mantienen su ruta o devuelven 301 correctas.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**AC-06:** Sitemap, robots, canonicales, metadatos y enlaces internos son",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**AC-07:** El correo `info@ideal-casa.es` conserva recepción y envío.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**AC-08:** MX, SPF, DKIM, DMARC y autodiscover no se alteran durante el cambio.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**AC-09:** El cambio DNS solo se ejecuta tras aprobación explícita.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    },
+    {
+      "criterion": "**AC-10:** Existe evidencia de verificación y rollback documentado.",
+      "backlogItemIds": [],
+      "codeFiles": [],
+      "evidenceFiles": [],
+      "verification": "PENDING"
+    }
+  ]
+}

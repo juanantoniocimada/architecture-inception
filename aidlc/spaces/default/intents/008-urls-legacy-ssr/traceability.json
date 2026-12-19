@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "criterion": "AC-01: Equivalencia de rutas del inventario acordado",
+      "backlogItemIds": [
+        "HU-008-03",
+        "HU-008-04",
+        "HU-008-08"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "dev-http-verification.json",
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "AC-02: Categorías y relaciones reales",
+      "backlogItemIds": [
+        "HU-008-02",
+        "HU-008-03",
+        "HU-008-08"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "dev-http-verification.json",
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "AC-03: Identidad de fichas y duplicados",
+      "backlogItemIds": [
+        "HU-008-01",
+        "HU-008-08"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "live-url-findings.md",
+        "slug-conflicts.md",
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "AC-04: Información, blog y contacto",
+      "backlogItemIds": [
+        "HU-008-04",
+        "HU-008-08"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md",
+        "dev-http-verification.json"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "AC-05: HTML inicial y metadatos SSR",
+      "backlogItemIds": [
+        "HU-008-05",
+        "HU-008-06",
+        "HU-008-08"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "dev-http-verification.json",
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "AC-06: Acceso directo, recarga y navegación",
+      "backlogItemIds": [
+        "HU-008-03",
+        "HU-008-08"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "dev-http-verification.json"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "AC-07: Estados HTTP y redirecciones",
+      "backlogItemIds": [
+        "HU-008-06",
+        "HU-008-08"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "dev-http-verification.json",
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "AC-08: Canonical, sitemap y enlaces",
+      "backlogItemIds": [
+        "HU-008-03",
+        "HU-008-05",
+        "HU-008-08"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md",
+        "dev-http-verification.json"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "AC-09: Despliegue SSR en DEV y rollback",
+      "backlogItemIds": [
+        "HU-008-07",
+        "HU-008-08"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md"
+      ],
+      "verification": "PASS"
+    },
+    {
+      "criterion": "AC-10: Demostración visual y evidencia HTTP",
+      "backlogItemIds": [
+        "HU-008-08"
+      ],
+      "codeFiles": [],
+      "evidenceFiles": [
+        "audit.md",
+        "dev-http-verification.json"
+      ],
+      "verification": "PASS"
+    }
+  ]
+}
