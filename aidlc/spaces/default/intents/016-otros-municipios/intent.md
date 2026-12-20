@@ -83,4 +83,8 @@ nueva aplicación.
 - No inventar pueblos, categorías, enlaces ni jerarquías.
 - No duplicar datos que ya existan correctamente.
 - Modificar la base de datos solo con necesidad demostrada.
+- Todo cambio en la base de datos debe incorporarse también a
+  `ideal-casa-database/scripts/migrate.py`, el script que pasa la base legacy a
+  la nueva (acuerdo del usuario de 2026-12-20), de modo que la reconstrucción
+  desde el volcado legacy reproduzca el cambio.
 - Documentar los cambios y mantenerlos reversibles.

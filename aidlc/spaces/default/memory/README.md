@@ -13,6 +13,12 @@ Esta carpeta contiene las reglas reutilizables del ciclo de intents:
 - [Esquema del registro de riesgos](./schemas/risk-register.schema.json)
 - [Entornos locales de Ideal Casa](./entornos-locales.md)
 - [Inventario de la fuente legacy y datos](./fuente-legacy-datos.md)
+- [Mapa interactivo del motor](../../../../mapa-interactivo.html): grafo de
+  configuración, fases, comandos, intents y sus archivos. Se abre también desde
+  la opción «Mapa interactivo» del menú del dashboard (`/mapa-interactivo.html`).
+  Es generado; para actualizarlo tras cambiar un intent ejecuta
+  `npm --prefix aidlc/dashboard run mapa` desde `architecture-inception/`.
+  `watch-intents.mjs` también lo regenera cuando detecta cambios.
 
 Para cada intent de la migración de Ideal Casa, consulta también la
 [visión de la migración](./vision-migracion.md), que reúne el contexto y las

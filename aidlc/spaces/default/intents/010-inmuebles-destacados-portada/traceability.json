@@ -3,94 +3,225 @@
   "links": [
     {
       "criterion": "La portada muestra exactamente 20 inmuebles destacados.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-01",
+        "HU-010-04"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "Corresponden a los inmuebles identificados en la portada pública actual.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-01",
+        "HU-010-04"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "Cada uno muestra imagen, título, resumen y enlace funcional cuando existan.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-04",
+        "HU-010-05"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "El orden observado queda documentado y se conserva cuando sea verificable.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-01",
+        "HU-010-02",
+        "HU-010-05"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "El admin permite consultar y modificar `destacado`.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-03"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "La API devuelve explícitamente los inmuebles destacados.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-02",
+        "HU-010-05"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "La portada no queda limitada a la primera categoría.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-04"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "Las pruebas verifican selección, orden, imágenes y enlaces.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-05"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "No se inventan inmuebles, IDs, campos ni URLs.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-01",
+        "HU-010-02",
+        "HU-010-04",
+        "HU-010-05"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "Las discrepancias entre la web pública y la base actual quedan documentadas.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-01",
+        "HU-010-05"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "El texto situado debajo de los destacados aparece en la portada.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-01",
+        "HU-010-04"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "El texto puede consultarse y modificarse desde el admin.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-02",
+        "HU-010-03"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     },
     {
       "criterion": "La portada refleja el texto actualizado después de guardarlo.",
-      "backlogItemIds": [],
+      "backlogItemIds": [
+        "HU-010-03",
+        "HU-010-04",
+        "HU-010-05"
+      ],
       "codeFiles": [],
-      "evidenceFiles": [],
-      "verification": "PENDING"
+      "evidenceFiles": [
+        "portada-legacy-captura-usuario.md",
+        "construction-blocker.md",
+        "business-validation.md",
+        "quality-review.md",
+        "quality-review.json",
+        "revision-sistema-actual.md"
+      ],
+      "verification": "PASS"
     }
   ]
 }

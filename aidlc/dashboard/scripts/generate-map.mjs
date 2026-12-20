@@ -14,6 +14,8 @@ const memoryDir = path.join(aidlcDir, 'spaces/default/memory');
 const phasesDir = path.join(memoryDir, 'phases');
 const intentsDir = path.join(aidlcDir, 'spaces/default/intents');
 const outputFile = path.join(rootDir, 'mapa-interactivo.html');
+// Copia servida por el dashboard (ng serve publica dashboard/public en "/").
+const publicOutputFile = path.join(dashboardDir, 'public/mapa-interactivo.html');
 const cytoscapeFile = path.join(dashboardDir, 'node_modules/cytoscape/dist/cytoscape.min.js');
 const markedFile = path.join(dashboardDir, 'node_modules/marked/lib/marked.umd.js');
 
@@ -635,6 +637,64 @@ function showFocus(id){
   DATA.edges.filter(function(e){ return near[e.source]&&near[e.target]; }).forEach(function(e){ elems.push(edgeElem(e)); });
   initCy(elems,true); renderCrumbs(); showPanel(byId[id]);
 }
+// Enlaces del seguimiento: abre una región del mismo mapa global y señala
+// los nodos reales y los caminos existentes entre ellos, sin inventar aristas.
+function showExecutionLink(){
+  var params = new URLSearchParams(location.hash.slice(1));
+  var focus = params.get('focus');
+  if (!focus) { showMain(); return; }
+  var requested = Array.from(new Set([focus].concat(params.getAll('node'))));
+  var ids = requested.filter(function(id){ return !!byId[id]; });
+  if (!ids.length) {
+    showMain();
+    document.getElementById('panel').textContent = 'Este paso aún no aparece en esta versión del mapa. Regenera el mapa global y vuelve a abrir el enlace.';
+    return;
+  }
+  var chosen = new Set(ids);
+  ids.slice(1).forEach(function(target){
+    var pending = [ids[0]], parent = new Map([[ids[0], null]]);
+    for (var i=0; i<pending.length && !parent.has(target); i++){
+      var source = pending[i];
+      (incoming[source]||[]).concat(outgoing[source]||[]).forEach(function(edge){
+        var next = edge.source === source ? edge.target : edge.source;
+        if (!parent.has(next)) { parent.set(next, source); pending.push(next); }
+      });
+    }
+    if (parent.has(target)) {
+      for (var node=target; node!==null; node=parent.get(node)) chosen.add(node);
+    }
+  });
+  var nearby = new Set(chosen);
+  chosen.forEach(function(id){
+    (incoming[id]||[]).concat(outgoing[id]||[]).forEach(function(e){ nearby.add(e.source); nearby.add(e.target); });
+  });
+  var center = byId[focus] ? focus : ids[0];
+  var others = Array.from(nearby).filter(function(id){ return id!==center; });
+  var radius = Math.max(260, others.length*24);
+  var elements = [elemFor(byId[center],true,{x:0,y:0})];
+  others.forEach(function(id,i){
+    var angle=i/others.length*Math.PI*2;
+    elements.push(elemFor(byId[id],false,{x:Math.cos(angle)*radius,y:Math.sin(angle)*radius}));
+  });
+  DATA.edges.filter(function(e){ return nearby.has(e.source)&&nearby.has(e.target); })
+    .forEach(function(e){ elements.push(edgeElem(e)); });
+  current=center; trail=[center];
+  initCy(elements,true); renderCrumbs(); showPanel(byId[center]);
+  cy.nodes().forEach(function(node){
+    node.style('opacity',chosen.has(node.id())?1:0.22);
+    if (chosen.has(node.id())) node.style({'border-width':5,'border-color':'#2563eb'});
+  });
+  cy.edges().forEach(function(edge){
+    var selected=chosen.has(edge.source().id())&&chosen.has(edge.target().id());
+    edge.style({'opacity':selected?1:0.12,'width':selected?4:1});
+  });
+  var missing=requested.filter(function(id){return !byId[id];});
+  if (missing.length) {
+    var notice=document.createElement('p');
+    notice.textContent='El mapa aún no contiene: '+missing.join(', ')+'. Regenera el mapa para incluirlos.';
+    document.getElementById('panel').appendChild(notice);
+  }
+}
 function renderCrumbs(){
   var el = document.getElementById('crumbs'); el.innerHTML = '';
   var home = document.createElement('button'); home.className='crumb'; home.textContent='Mapa general';
@@ -808,7 +868,8 @@ document.getElementById('btnJson').addEventListener('click', function(){
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mapa-datos.json'; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500);
 });
-showMain();
+window.addEventListener('hashchange', showExecutionLink);
+showExecutionLink();
 </script></body></html>`;
 
 const generatedLabel = new Date(graph.generatedAt).toLocaleString('es-ES', { dateStyle: 'full', timeStyle: 'short' });
@@ -818,5 +879,7 @@ const finalHtml = html
   .replace('__GRAPH_JSON__', () => JSON.stringify(graph).replace(/</g, '\\u003c'))
   .replace('__GENERATED_AT__', () => generatedLabel);
 await writeFile(outputFile, finalHtml);
+await writeFile(publicOutputFile, finalHtml);
 console.log('Mapa generado: ' + outputFile + ' (' + graph.nodes.length + ' globos, ' + graph.edges.length + ' vínculos).');
+console.log('Mapa servido en el dashboard: ' + publicOutputFile);
 

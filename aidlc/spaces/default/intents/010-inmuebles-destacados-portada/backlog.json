@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "phase": "SPECIFICATION",
+  "items": [
+    {
+      "type": "EPICA",
+      "id": "EP-010",
+      "title": "Portada con destacados y texto configurable",
+      "description": "Hacer que la portada muestre los 20 inmuebles destacados observados en la portada pública actual de ideal-casa.es y el texto informativo bajo ellos, con gestión desde admin y soporte en base/API según evidencia.",
+      "areas": [
+        "Frontend",
+        "Admin",
+        "Backend",
+        "Base de datos y SEO"
+      ],
+      "status": "PENDIENTE",
+      "stories": [
+        {
+          "type": "HU",
+          "id": "HU-010-01",
+          "title": "Inventariar destacados y texto de la portada legacy",
+          "description": "Extraer de la portada pública actual de ideal-casa.es los 20 inmuebles destacados, su orden visible, enlaces/IDs públicos y el texto informativo bajo los destacados. Documentar discrepancias con la base actual.",
+          "areas": [
+            "Frontend",
+            "Base de datos y SEO"
+          ],
+          "status": "HECHA",
+          "acceptanceCriteria": [
+            "Existe un inventario verificable de los 20 inmuebles destacados observados en ideal-casa.es.",
+            "Cada inmueble público queda relacionado con su ID interno o queda documentada la discrepancia.",
+            "El texto bajo los destacados queda capturado como evidencia sin inventar contenido."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-010-02",
+          "title": "Modelar destacado y contenido de portada en base/API",
+          "description": "Comprobar el modelo actual y añadir o reutilizar campos para marcado destacado, orden/prioridad cuando la evidencia lo requiera, y texto configurable de portada. Exponerlo por API.",
+          "areas": [
+            "Backend",
+            "Base de datos y SEO"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-010-01"
+          ],
+          "acceptanceCriteria": [
+            "La base y la API permiten consultar los inmuebles destacados y su orden cuando aplique.",
+            "El texto de portada puede consultarse y actualizarse por API.",
+            "No se inventan campos ni datos; cualquier cambio de BD se refleja también en ideal-casa-database/scripts/migrate.py."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-010-03",
+          "title": "Gestionar destacados y texto en admin",
+          "description": "Permitir en admin consultar y modificar el estado destacado y editar el texto informativo de la portada.",
+          "areas": [
+            "Admin",
+            "Backend"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-010-02"
+          ],
+          "acceptanceCriteria": [
+            "El admin permite consultar y modificar destacado.",
+            "El admin permite consultar y modificar el texto de portada.",
+            "La portada refleja el texto actualizado después de guardarlo."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-010-04",
+          "title": "Mostrar destacados y texto en portada SSR",
+          "description": "Hacer que la portada consulte la API y muestre exactamente los 20 destacados con imagen, título, resumen y enlace, más el texto configurable bajo el listado, manteniendo SSR y URLs actuales.",
+          "areas": [
+            "Frontend",
+            "Backend"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-010-02"
+          ],
+          "acceptanceCriteria": [
+            "La portada muestra exactamente 20 inmuebles destacados correspondientes al inventario confirmado.",
+            "Cada destacado muestra imagen, título, resumen y enlace funcional cuando existan.",
+            "La portada no queda limitada a la primera categoría y mantiene SSR/URLs actuales.",
+            "El texto bajo destacados aparece y refleja cambios guardados."
+          ]
+        },
+        {
+          "type": "HU",
+          "id": "HU-010-05",
+          "title": "Verificar selección, orden y renderizado",
+          "description": "Añadir pruebas y evidencias de selección, orden, imágenes, enlaces y renderizado SSR de la portada.",
+          "areas": [
+            "Frontend",
+            "Backend",
+            "Base de datos y SEO"
+          ],
+          "status": "HECHA",
+          "dependsOn": [
+            "HU-010-03",
+            "HU-010-04"
+          ],
+          "acceptanceCriteria": [
+            "Las pruebas verifican selección, orden, imágenes y enlaces.",
+            "Existe evidencia de la API con destacados y captura/render de portada.",
+            "Las discrepancias entre web pública y base actual quedan documentadas."
+          ]
+        }
+      ]
+    }
+  ]
+}

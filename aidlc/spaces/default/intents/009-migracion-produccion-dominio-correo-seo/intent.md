@@ -27,6 +27,11 @@ significativa.
 - No se deben borrar servicios, volúmenes, bases de datos, backups ni ejecutar
   `docker compose down -v`.
 - No se deben mostrar ni modificar secretos.
+- A fecha 2026-12-20 los entornos están en DEV. No se van a duplicar los
+  entornos de momento: para la migración solo hay que cambiar el nombre del
+  proyecto en Dokploy.
+- El nombre nuevo del proyecto en Dokploy no se ha indicado; queda pendiente de
+  concretar antes de ejecutar el cambio.
 
 ### Observado
 
@@ -76,6 +81,8 @@ significativa.
   HTTP → HTTPS.
 - Preparar y probar el rollback DNS a `164.138.210.41`.
 - Obtener aprobación explícita antes de cambiar los registros `A`.
+- Confirmar el nombre actual y el nuevo nombre del proyecto en Dokploy antes de
+  cambiarlo; el usuario no ha indicado aún el nombre destino.
 
 ## 3. Resultado esperado
 

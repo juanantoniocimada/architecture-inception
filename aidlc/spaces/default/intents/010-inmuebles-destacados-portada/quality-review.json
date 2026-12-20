@@ -1,0 +1,98 @@
+{
+  "status": "pass_with_findings",
+  "reviewScope": [
+    "ideal-casa-database/schema.sql",
+    "ideal-casa-database/scripts/migrate.py",
+    "ideal-casa-backend/src/api/api.service.ts",
+    "ideal-casa-backend/src/api/api.controller.ts",
+    "ideal-casa-frontend/src/app/pages/property-list/property-list.page.ts",
+    "ideal-casa-frontend/src/app/pages/property-list/property-list.page.html",
+    "ideal-casa-frontend/src/app/pages/property-list/property-list.page.css",
+    "ideal-casa-admin/src/app/features/home-sections/home-sections-page.ts"
+  ],
+  "reviewedFiles": [
+    {
+      "file": "ideal-casa-database/schema.sql",
+      "sha256": "038b52eb107aedbc284dbf94dc7d3a8e9ed44101fe582a05b85a756c3255509f"
+    },
+    {
+      "file": "ideal-casa-database/scripts/migrate.py",
+      "sha256": "b105b9d52179f92ba56e32683362b4794e84488d3a0e08fadb86d9ee12874c03"
+    },
+    {
+      "file": "ideal-casa-backend/src/api/api.service.ts",
+      "sha256": "aa0937e849bc644301ee0f320ec12d4bc7e5b8575d5bd87294857e69cfd54c68"
+    },
+    {
+      "file": "ideal-casa-backend/src/api/api.controller.ts",
+      "sha256": "e5d48075c728478a857dd1eef906d3879aa6c7c42171210ed5adfda06bc0fdc7"
+    },
+    {
+      "file": "ideal-casa-frontend/src/app/pages/property-list/property-list.page.ts",
+      "sha256": "228e4097398edeed5f95e152fb23f40675d1004e98431a2894e7dd5d4d17d370"
+    },
+    {
+      "file": "ideal-casa-frontend/src/app/pages/property-list/property-list.page.html",
+      "sha256": "472bdb561a68b69f3bd5fca599bf54c25e61cbeaafb45abd5208e1985b757593"
+    },
+    {
+      "file": "ideal-casa-frontend/src/app/pages/property-list/property-list.page.css",
+      "sha256": "e0e270a9d0f9f83414eeee1f2e616b2669bcc760228f22199a995844f0484ae3"
+    },
+    {
+      "file": "ideal-casa-admin/src/app/features/home-sections/home-sections-page.ts",
+      "sha256": "53a00f351ce9b8e4e1bb88d5ee8551e035e5809bef1cc442c023a9446c9a55bd"
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "high": 0,
+    "attention": 4
+  },
+  "functions": [
+    {
+      "name": "listHome",
+      "file": "ideal-casa-backend/src/api/api.service.ts",
+      "status": "ok",
+      "notes": "Devuelve destacados activos ordenados + featuredText desde site_content."
+    },
+    {
+      "name": "getHomeFeaturedText/updateHomeFeaturedText",
+      "file": "ideal-casa-backend/src/api/api.service.ts",
+      "status": "ok"
+    },
+    {
+      "name": "setPropertyFeatured/listFeaturedAdmin",
+      "file": "ideal-casa-backend/src/api/api.service.ts",
+      "status": "ok"
+    },
+    {
+      "name": "PropertyListPage.loadHomeFeatured/loadProperties",
+      "file": "ideal-casa-frontend/src/app/pages/property-list/property-list.page.ts",
+      "status": "ok",
+      "notes": "Home raíz sin filtros muestra destacados; con filtros mantiene listado."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "attention",
+      "file": "ideal-casa-backend/src/api/api.service.ts",
+      "detail": "GET /api/home cambió forma de respuesta (antes secciones). Sin otros consumidores detectados en repo."
+    },
+    {
+      "severity": "attention",
+      "file": "architecture-inception/aidlc/spaces/default/intents/010-inmuebles-destacados-portada/intent.md",
+      "detail": "Criterio original menciona 20 destacados; usuario confirmó usar 14 del copy."
+    },
+    {
+      "severity": "attention",
+      "file": "ideal-casa-database/data/ideal-casa.sqlite",
+      "detail": "Ref 14379 queda destacada con discrepancia de datos (venta/11111/slug-título) según decisión del usuario."
+    },
+    {
+      "severity": "attention",
+      "file": "ideal-casa-backend/src/app.controller.spec.ts",
+      "detail": "Test unitario preexistente roto; no hay tests automatizados nuevos para esta funcionalidad."
+    }
+  ]
+}

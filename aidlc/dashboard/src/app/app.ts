@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { MermaidDiagram } from './mermaid-diagram';
+import { IntentFlowComponent, type IntentFlow } from './intent-flow';
 
 interface IntentTask {
   id: string;
@@ -21,6 +22,7 @@ interface IntentTask {
   documents: string[];
   chatAvailable: boolean;
   conversation: AuditEvent[];
+  flow: IntentFlow;
   phases: IntentPhase[];
   phaseTransactions: PhaseTransaction[];
   timing: IntentTiming | null;
@@ -258,7 +260,7 @@ type MarkdownBlock =
 
 @Component({
   selector: 'app-root',
-  imports: [MermaidDiagram],
+  imports: [MermaidDiagram, IntentFlowComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -503,6 +505,7 @@ export class App implements OnDestroy {
   protected selectDetailTab(tab: 'summary' | 'backlog' | 'risks' | 'code' | 'audit' | 'evidence'): void {
     this.detailTab.set(tab);
   }
+
 
   protected selectIntent(intent: IntentTask): void {
     this.selectedIntent.set(intent);

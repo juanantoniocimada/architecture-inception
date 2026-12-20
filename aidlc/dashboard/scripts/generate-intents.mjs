@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readExecution, executionView } from './execution-view.mjs';
 
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const intentsDirectory = path.resolve(projectDirectory, '../spaces/default/intents');
@@ -374,6 +375,489 @@ const technicalConsistency = (qualityReview, auditContent, complexity) => {
   };
 };
 
+const FLOW_EVENT_META = {
+  'intent.opened': { type: 'start', label: 'Intent abierto' },
+  'intent.adopted': { type: 'start', label: 'Intent adoptado' },
+  'intent.completed': { type: 'end', label: 'Intent completado' },
+  'intent.blocked': { type: 'block', label: 'Intent bloqueado' },
+  'intent.resumed': { type: 'start', label: 'Intent reanudado' },
+  'phase.entered': { type: 'phase', label: 'Fase entrada' },
+  'phase.exited': { type: 'phase', label: 'Fase salida' },
+  'phase.transitioned': { type: 'phase', label: 'Transición' },
+  'gate.checked': { type: 'gate', label: 'Check' },
+  'approval.granted': { type: 'approval', label: 'Aprobación' },
+  'approval.consumed': { type: 'approval', label: 'Aprobación consumida' },
+  'decision.opened': { type: 'decision', label: 'Decisión' },
+  'decision.resolved': { type: 'decision', label: 'Decisión resuelta' },
+  'model.changed': { type: 'model', label: 'Modelo' },
+  'conversation.message': { type: 'message', label: 'Mensaje' },
+};
+
+// Proyecciones que el motor escribe realmente en la carpeta del intent. Solo se
+// dibujan si el fichero existe: no se inventa ningún artefacto.
+const FLOW_ENGINE_FILES = [
+  ['intent.md', 'intención documentada'],
+  ['runtime-events.jsonl', 'registro firmado de eventos'],
+  ['intent-state.json', 'proyección de fase y secuencia'],
+  ['checklist-fase-actual.json', 'estado de los checks de fase'],
+  ['decisions.json', 'proyección de decisiones'],
+  ['audit.md', 'auditoría narrada desde los eventos'],
+  ['traceability.json', 'criterios y evidencias'],
+  ['backlog.json', 'unidades de trabajo'],
+  ['quality-review.json', 'revisión técnica'],
+  ['risk-report.md', 'riesgos del intent'],
+];
+
+const redactFlowText = (text) =>
+  String(text ?? '')
+    .replace(/token(?:=|\\u0026|&)[^\s&'"\\]+/gi, 'token=[REDACTED]')
+    .slice(0, 240);
+
+const shortenFlowLabel = (text) => (text.length > 72 ? text.slice(0, 71) + '…' : text);
+
+// Espejo de COMMAND_WRITES en generate-map.mjs (líneas 219-236): qué escribe
+// realmente cada comando del motor. No se añade ningún fichero inventado.
+const FLOW_COMMAND_WRITES = {
+  init: ['runtime-events.jsonl', 'intent-state.json', 'checklist-fase-actual.json', 'decisions.json', 'traceability.json', 'audit.md'],
+  adopt: ['runtime-events.jsonl', 'intent-state.json', 'checklist-fase-actual.json', 'decisions.json', 'traceability.json', 'audit.md'],
+  status: [],
+  validate: [],
+  check: ['runtime-events.jsonl', 'checklist-fase-actual.json'],
+  'record-message': ['runtime-events.jsonl'],
+  decision: ['runtime-events.jsonl', 'decisions.json', 'audit.md'],
+  approve: ['runtime-events.jsonl'],
+  transition: ['runtime-events.jsonl', 'intent-state.json', 'checklist-fase-actual.json'],
+  model: ['runtime-events.jsonl'],
+  block: ['runtime-events.jsonl', 'intent-state.json'],
+  resume: ['runtime-events.jsonl', 'intent-state.json'],
+  complete: ['runtime-events.jsonl', 'intent-state.json'],
+  'authorize-action': [],
+  sync: ['intent-state.json', 'checklist-fase-actual.json', 'decisions.json', 'traceability.json', 'audit.md'],
+  'analyze-code': ['quality-review.json'],
+};
+
+const FLOW_EVENT_COMMAND = {
+  'intent.opened': 'init',
+  'intent.adopted': 'adopt',
+  'conversation.message': 'record-message',
+  'decision.opened': 'decision',
+  'decision.resolved': 'decision',
+  'phase.entered': 'init',
+  'phase.exited': 'sync',
+  'phase.transitioned': 'transition',
+  'gate.checked': 'check',
+  'approval.granted': 'approve',
+  'approval.consumed': 'authorize-action',
+  'intent.blocked': 'block',
+  'intent.resumed': 'resume',
+  'intent.completed': 'complete',
+  'model.changed': 'model',
+};
+
+const FLOW_STATE_EVENTS = new Set([
+  'intent.opened', 'intent.adopted', 'phase.entered', 'phase.transitioned',
+  'intent.blocked', 'intent.resumed', 'intent.completed',
+]);
+
+const flowActor = (actor) => /user|usuario/i.test(String(actor ?? '')) ? 'El usuario' : 'El motor';
+
+// Cada frase se deriva del evento firmado y de los ficheros que el comando
+// correspondiente escribe según el motor. Nunca se inventa una acción.
+const narrateFlowEvent = (event, documents) => {
+  const command = FLOW_EVENT_COMMAND[event.event] ?? 'status';
+  const written = (FLOW_COMMAND_WRITES[command] ?? []).filter((name) => documents.includes(name));
+  const short = redactFlowText(event.content ?? event.question ?? event.resolution ?? '') || 'sin texto registrado';
+  const actor = flowActor(event.actor);
+
+  switch (event.event) {
+    case 'intent.opened':
+      return '`intent.md` está abriendo el intent en ' + (event.phase ?? 'la fase inicial') + '; `intent-engine.mjs` (init) firma `intent.opened` en `runtime-events.jsonl` y proyecta `intent-state.json`.';
+    case 'intent.adopted':
+      return '`intent.md` está siendo adoptado; `intent-engine.mjs` (adopt) está firmando el evento y sincroniza `intent-state.json`, `checklist-fase-actual.json` y `audit.md`.';
+    case 'conversation.message':
+      return actor + ' está escribiendo: "' + short + '"; `intent-engine.mjs` (record-message) lo está firmando en `runtime-events.jsonl` y se narra en `audit.md`.';
+    case 'decision.opened':
+      return '`intent.md` está planteando ' + event.decisionId + ' desde ' + String(event.source ?? 'el intent') + '; `intent-engine.mjs` (decision) lo está abriendo en `decisions.json`' + (event.requiresUser ? ' y espera la respuesta del usuario.' : '.');
+    case 'decision.resolved':
+      return actor + ' está resolviendo ' + event.decisionId + ': "' + short + '"; `intent-engine.mjs` (decision) está actualizando `decisions.json` y `audit.md`.';
+    case 'phase.transitioned':
+      return '`intent-engine.mjs` (transition) está consumiendo la aprobación ' + String(event.approvalId ?? 'vigente') + ' y está moviendo el intent de ' + event.fromPhase + ' a ' + event.toPhase + '; está actualizando `intent-state.json` y `checklist-fase-actual.json`.';
+    case 'gate.checked':
+      return '`intent-engine.mjs` (check) está diciendo: ' + event.checkId + ' = ' + event.status + ' con evidencia `' + String(event.evidence ?? 'sin evidencia') + '`; está actualizando `checklist-fase-actual.json`.';
+    case 'approval.granted':
+      return actor + ' está concediendo la aprobación ' + event.approvalId + ' para ' + event.action + ' → ' + event.target + '; `intent-engine.mjs` (approve) la está registrando en `runtime-events.jsonl`.';
+    case 'approval.consumed':
+      return '`intent-engine.mjs` (authorize-action) está consumiendo la aprobación ' + event.approvalId + '; ya no puede reutilizarse.';
+    case 'intent.blocked':
+      return actor + ' está bloqueando el intent en ' + String(event.phase ?? 'la fase actual') + ': "' + short + '"; `intent-engine.mjs` (block) está actualizando `intent-state.json`.';
+    case 'intent.resumed':
+      return '`intent-engine.mjs` (resume) está reanudando el intent en ' + String(event.phase ?? 'la fase actual') + ' consumiendo la aprobación ' + String(event.approvalId ?? 'de reanudación') + '.';
+    case 'intent.completed':
+      return '`intent-engine.mjs` (complete) está cerrando el intent en ' + String(event.phase ?? 'la última fase') + ' y consume la aprobación ' + String(event.approvalId ?? 'de cierre') + '.';
+    case 'model.changed':
+      return '`intent-engine.mjs` (model) está registrando el modelo `' + String(event.model ?? 'desconocido') + '` para la fase ' + String(event.phase ?? 'actual') + '.';
+    case 'phase.entered':
+    case 'phase.exited':
+      return '`intent-engine.mjs` está registrando ' + (event.event === 'phase.entered' ? 'entrada' : 'salida') + ' en ' + event.phase + '.';
+    default:
+      return '`intent-engine.mjs` (' + command + ') está registrando ' + event.event + ' en `runtime-events.jsonl`' + (written.length ? ' y actualiza `' + written.join('`, `') + '`.' : '.');
+  }
+};
+
+const narrateFlowEdge = (source, target, label) => {
+  const from = source?.file ?? source?.label ?? '?';
+  const to = target?.file ?? target?.label ?? '?';
+  if (source?.type === 'engine' && target?.type === 'file') {
+    return label === 'consulta'
+      ? '`intent-engine.mjs` está consultando `' + to + '`.'
+      : '`intent-engine.mjs` está escribiendo `' + to + '` (' + label + ').';
+  }
+  if (source?.type === 'file' && target?.type === 'engine') {
+    return '`' + from + '` alimenta `intent-engine.mjs`: ' + label + '.';
+  }
+  if (source?.type === 'file' && target?.type === 'file') {
+    return '`' + from + '` pasa a `' + to + '`: ' + label + '.';
+  }
+  if (target?.type === 'phase') {
+    return 'En fase ' + (target.phase ?? to) + ' ocurre "' + (source?.label ?? from) + '".';
+  }
+  if (source?.type === 'phase') {
+    return 'Desde ' + (source.phase ?? from) + ' se avanza a ' + (target?.phase ?? to) + '.';
+  }
+  return (source?.label ?? from) + ' → ' + (target?.label ?? to) + (label ? ' (' + label + ')' : '') + '.';
+};
+
+const narrateFlowWaiting = (engineState, phaseGates, decisions, pendingApprovals, eventCount) => {
+  const phase = engineState?.phase ?? 'la fase documentada';
+  const status = engineState?.status ?? 'ACTIVE';
+  if (status === 'COMPLETED') {
+    return 'El motor está cerrando el intent en ' + phase + '; está consumiendo la aprobación de cierre y actualizando `intent-state.json`.';
+  }
+  if (pendingApprovals?.length) {
+    const approval = pendingApprovals[0];
+    return 'En este momento el motor está esperando a que el usuario apruebe ' + approval.action + ' → ' + approval.target + '; la aprobación ' + approval.id + ' sigue vigente.';
+  }
+  const openDecision = (decisions?.items ?? []).find((item) => item.status === 'OPEN' && item.requiresUser);
+  if (openDecision) {
+    return 'En este momento, en fase ' + phase + ', el motor está esperando a que el usuario resuelva ' + openDecision.id + ': "' + redactFlowText(openDecision.question ?? '') + '".';
+  }
+  const pendingCheck = (phaseGates?.checks ?? []).find((check) => check.status !== 'PASS');
+  if (pendingCheck) {
+    const evidence = pendingCheck.evidence ? ' con evidencia `' + pendingCheck.evidence + '`' : ' sin evidencia registrada';
+    return 'En este momento, en fase ' + phase + ', el motor está pendiente de la comprobación ' + pendingCheck.id + evidence + '.';
+  }
+  return 'En este momento el motor está trabajando en ' + phase + ', secuencia ' + (engineState?.sequence ?? eventCount) + ', esperando el siguiente evento real.';
+};
+
+const FLOW_ACTIVITY_LABELS = {
+  'intent.opened': 'abriendo el intent',
+  'intent.adopted': 'adoptando el intent',
+  'conversation.message': 'registrando el mensaje',
+  'decision.opened': 'abriendo la decisión',
+  'decision.resolved': 'resolviendo la decisión',
+  'phase.entered': 'entrando en fase',
+  'phase.exited': 'saliendo de fase',
+  'phase.transitioned': 'avanzando de fase',
+  'gate.checked': 'comprobando un gate',
+  'approval.granted': 'registrando la aprobación',
+  'approval.consumed': 'consumiendo la aprobación',
+  'intent.blocked': 'bloqueando el intent',
+  'intent.resumed': 'reanudando el intent',
+  'model.changed': 'registrando el modelo',
+  'intent.completed': 'cerrando el intent',
+};
+
+// Estado de actividad en presente continuo: qué está haciendo el motor ahora.
+const narrateFlowActivity = (event, engineState, pendingApprovals, decisions, phaseGates, documents) => {
+  const phase = engineState?.phase ?? 'la fase documentada';
+  const detailOf = (item) => item ? narrateFlowEvent(item, documents) : 'Todavía no hay eventos registrados por el motor.';
+  if (engineState?.status === 'COMPLETED') {
+    return {
+      label: 'Intent cerrado en ' + phase + '.',
+      detail: detailOf(event),
+      phase,
+      status: 'COMPLETED',
+    };
+  }
+  if (pendingApprovals?.length) {
+    const approval = pendingApprovals[0];
+    return {
+      label: 'Aprobación ' + approval.id + ' disponible para ' + approval.action + ' → ' + approval.target + '.',
+      detail: approval.action + ' → ' + approval.target + ' · concedida por ' + approval.actor + ' · ' + approval.timestamp + '. ' + detailOf(event),
+      phase,
+      status: engineState?.status ?? 'ACTIVE',
+    };
+  }
+  const openDecision = (decisions?.items ?? []).find((item) => item.status === 'OPEN');
+  if (openDecision) {
+    return {
+      label: (openDecision.requiresUser ? 'Espera tu respuesta a ' : 'Está pendiente la decisión ') + openDecision.id + '.',
+      detail: redactFlowText(openDecision.question ?? '') + '. ' + detailOf(event),
+      phase,
+      status: engineState?.status ?? 'ACTIVE',
+    };
+  }
+  const pendingCheck = (phaseGates?.checks ?? []).find((check) => check.status !== 'PASS');
+  if (pendingCheck) {
+    return {
+      label: '`checklist-fase-actual.json`: ' + pendingCheck.id + ' pendiente; `intent-engine.mjs` debe registrar su comprobación mediante `check`.',
+      detail: pendingCheck.status + (pendingCheck.evidence ? ' · ' + pendingCheck.evidence : ' · sin evidencia registrada') + '. ' + detailOf(event),
+      phase,
+      status: engineState?.status ?? 'ACTIVE',
+    };
+  }
+  return {
+    label: 'Sin ejecución en curso confirmada; esperando el siguiente registro del motor.',
+    detail: detailOf(event),
+    phase,
+    status: engineState?.status ?? 'ACTIVE',
+  };
+};
+
+// Grafo acotado a un intent: cada nodo sale de un evento firmado real o de una
+// proyección derivada por el motor. No se inventan eventos ni estados.
+const buildIntentFlow = (events, engineState, phaseGates, decisions, traceability, documents, pendingApprovals) => {
+  const nodes = [];
+  const edges = [];
+  const known = new Set();
+
+  const addNode = (id, data) => {
+    if (!known.has(id)) {
+      known.add(id);
+      nodes.push({ id, ...data });
+    }
+    return id;
+  };
+  const addEdge = (source, target, label = '') => {
+    if (source && target && source !== target) edges.push({ source, target, label });
+  };
+  const addFile = (file, from, label) => {
+    const clean = String(file ?? '').replace(/^file:/, '');
+    if (!clean) return;
+    const name = path.posix.basename(clean);
+    const id = 'f:' + name;
+    addNode(id, {
+      label: name, type: 'file', file: name, detail: clean,
+      narration: '`' + name + '` aparece como evidencia/vínculo del intent: ' + clean + '.',
+    });
+    if (from) addEdge(from, id, label);
+  };
+
+  for (const phase of lifecycle.phases) {
+    addNode('phase:' + phase.id, {
+      label: phase.id, type: 'phase', phase: phase.id, detail: phase.description ?? '',
+      narration: '`intent-engine.mjs` gobierna la fase ' + phase.id + ' y valida sus comprobaciones antes de avanzar.',
+    });
+  }
+  for (let index = 1; index < lifecycle.phases.length; index++) {
+    addEdge('phase:' + lifecycle.phases[index - 1].id, 'phase:' + lifecycle.phases[index].id, 'siguiente');
+  }
+
+  const engineId = 'engine:intent-engine.mjs';
+  addNode(engineId, {
+    label: 'intent-engine.mjs',
+    type: 'engine',
+    file: 'aidlc/engine/intent-engine.mjs',
+    detail: 'Motor AI-DLC: lee intent.md, reduce runtime-events.jsonl y escribe las proyecciones.',
+    narration: '`intent-engine.mjs` está gobernando este intent: consulta `intent.md`, reduce `runtime-events.jsonl` y escribe las proyecciones.',
+  });
+  if (documents.includes('intent.md')) addEdge(engineId, 'f:intent.md', 'consulta');
+
+  let previous = null;
+  let currentId = null;
+  events.forEach((event, index) => {
+    const meta = FLOW_EVENT_META[event.event] ?? { type: 'event', label: event.event };
+    const id = 'e:' + index;
+    let raw = meta.label;
+    if (event.event === 'gate.checked') raw = `${event.checkId} · ${event.status}`;
+    else if (event.event === 'phase.transitioned') raw = `${event.fromPhase} → ${event.toPhase}`;
+    else if (event.event === 'decision.opened') raw = `${event.decisionId} · abierta`;
+    else if (event.event === 'decision.resolved') raw = `${event.decisionId} · resuelta`;
+    else if (event.event === 'conversation.message') {
+      raw = `${event.actor === 'user' ? 'Usuario' : 'Asistente'}: ${redactFlowText(event.content)}`;
+    } else if (event.phase) raw = `${meta.label} · ${event.phase}`;
+
+    const detail = [
+      event.content && redactFlowText(event.content),
+      event.question && redactFlowText(event.question),
+      event.resolution && redactFlowText(event.resolution),
+      event.reason && redactFlowText(event.reason),
+      event.evidence && 'evidencia: ' + event.evidence,
+      event.model && 'modelo: ' + event.model,
+    ].filter(Boolean).join(' · ');
+
+    addNode(id, {
+      label: shortenFlowLabel(raw),
+      type: meta.type,
+      time: event.timestamp ?? null,
+      phase: event.phase ?? event.toPhase ?? null,
+      status: event.status ?? null,
+      sequence: index + 1,
+      detail,
+      narration: narrateFlowEvent(event, documents),
+    });
+    if (previous) addEdge(previous, id, event.event);
+    previous = id;
+
+    const phaseId = event.phase ?? event.toPhase ?? event.fromPhase;
+    if (phaseId && lifecycle.phases.some((phase) => phase.id === phaseId)) {
+      addEdge(id, 'phase:' + phaseId, 'fase');
+    }
+    addFile(event.evidence, id, 'evidencia');
+  });
+
+  const gatesPhase = phaseGates?.phase ?? engineState?.phase ?? lifecycle.phases[0]?.id;
+  for (const check of phaseGates?.checks ?? []) {
+    const id = 'g:' + check.id;
+    addNode(id, {
+      label: check.id,
+      type: 'gate',
+      phase: gatesPhase,
+      status: check.status,
+      detail: check.description ?? (check.evidence ? 'Evidencia: ' + check.evidence : ''),
+      narration: '`intent-engine.mjs` (check) está evaluando ' + check.id + ' en fase ' + gatesPhase + ': ' + check.status + (check.evidence ? ' con evidencia `' + check.evidence + '`' : ' sin evidencia registrada') + '.',
+    });
+    if (gatesPhase) addEdge(id, 'phase:' + gatesPhase, 'comprueba');
+    addFile(check.evidence, id, 'evidencia');
+  }
+
+  for (const item of decisions?.items ?? []) {
+    const id = 'd:' + item.id;
+    addNode(id, {
+      label: item.id, type: 'decision', status: item.status,
+      detail: redactFlowText(item.question ?? ''),
+      narration: item.status === 'OPEN'
+        ? '`intent.md` dejó abierta ' + item.id + '; `intent-engine.mjs` espera la respuesta' + (item.requiresUser ? ' del usuario' : '') + ': "' + redactFlowText(item.question ?? '') + '".'
+        : '`intent-engine.mjs` resolvió ' + item.id + ': "' + redactFlowText(item.resolution ?? '') + '".',
+    });
+    const sourceIndex = events.findIndex((event) => event.decisionId === item.id);
+    if (sourceIndex >= 0) addEdge('e:' + sourceIndex, id, 'registra');
+  }
+
+  const engineFiles = new Map();
+  for (const [name, detail] of FLOW_ENGINE_FILES) {
+    if (!documents.includes(name)) continue;
+    const id = 'f:' + name;
+    addNode(id, {
+      label: name, type: 'file', file: name, detail,
+      narration: '`' + name + '` está en la carpeta del intent: ' + detail + '.',
+    });
+    engineFiles.set(name, id);
+  }
+
+  const writtenFiles = new Set(Object.values(FLOW_COMMAND_WRITES).flat());
+  for (const name of writtenFiles) {
+    const target = engineFiles.get(name);
+    if (target) addEdge(engineId, target, 'escribe');
+  }
+  const runtimeLog = engineFiles.get('runtime-events.jsonl');
+  if (runtimeLog) addEdge(runtimeLog, engineId, 'reduceState lee');
+
+  const eventLog = engineFiles.get('runtime-events.jsonl');
+  for (const [name, label] of [
+    ['intent-state.json', 'proyecta'],
+    ['checklist-fase-actual.json', 'sincroniza'],
+    ['decisions.json', 'deriva'],
+    ['audit.md', 'narra'],
+  ]) {
+    const target = engineFiles.get(name);
+    if (eventLog && target) addEdge(eventLog, target, label);
+  }
+
+  const checklistNode = engineFiles.get('checklist-fase-actual.json');
+  if (checklistNode) {
+    for (const check of phaseGates?.checks ?? []) addEdge(checklistNode, 'g:' + check.id, 'contiene');
+  }
+  const decisionsNode = engineFiles.get('decisions.json');
+  if (decisionsNode) {
+    for (const item of decisions?.items ?? []) addEdge(decisionsNode, 'd:' + item.id, 'contiene');
+  }
+
+  const traceabilityNode = engineFiles.get('traceability.json');
+  if (traceabilityNode) {
+    for (const link of traceability?.links ?? []) {
+      for (const file of link.evidenceFiles ?? []) {
+        addFile(file, traceabilityNode, 'evidencia citada');
+      }
+    }
+  }
+
+  const stateIndices = events
+    .map((event, index) => (FLOW_STATE_EVENTS.has(event.event) ? index : -1))
+    .filter((index) => index >= 0);
+  const currentSequence = engineState?.sequence ?? events.length;
+  const statePosition = Math.max(0, Math.min(currentSequence - 1, stateIndices.length - 1));
+  const currentIndex = stateIndices[statePosition] ?? (events.length ? events.length - 1 : null);
+  const currentNode = currentIndex === null ? null : nodes.find((node) => node.id === 'e:' + currentIndex);
+  if (currentNode) {
+    currentNode.current = true;
+    currentId = currentNode.id;
+  }
+
+  for (const edge of edges) {
+    const source = nodes.find((node) => node.id === edge.source);
+    const target = nodes.find((node) => node.id === edge.target);
+    edge.narration = narrateFlowEdge(source, target, edge.label);
+  }
+
+  const latestEvent = events.at(-1) ?? null;
+  const lastCommand = latestEvent ? (FLOW_EVENT_COMMAND[latestEvent.event] ?? 'status') : null;
+  const lastEventFields = latestEvent
+    ? Object.fromEntries(
+        Object.entries(latestEvent)
+          .filter(([key]) => !['id', 'intentId', 'estimated'].includes(key))
+          .map(([key, value]) => [key, redactFlowText(typeof value === 'string' ? value : JSON.stringify(value))]),
+      )
+    : {};
+  const narration = {
+    current: currentNode?.narration ?? 'Todavía no hay eventos registrados por el motor.',
+    latest: latestEvent ? narrateFlowEvent(latestEvent, documents) : 'Todavía no hay actividad registrada.',
+    waiting: narrateFlowWaiting(engineState, phaseGates, decisions, pendingApprovals, events.length),
+    phase: engineState?.phase ?? gatesPhase ?? null,
+    status: engineState?.status ?? 'ACTIVE',
+    sequence: currentSequence,
+    activity: narrateFlowActivity(latestEvent, engineState, pendingApprovals, decisions, phaseGates, documents),
+    technical: {
+      engine: {
+        phase: engineState?.phase ?? null,
+        status: engineState?.status ?? 'ACTIVE',
+        sequence: engineState?.sequence ?? events.length,
+        updatedAt: engineState?.updatedAt ?? null,
+        sourceEvent: engineState?.sourceEvent ?? null,
+      },
+      lastCommand,
+      lastEvent: lastEventFields,
+      writes: lastCommand
+        ? (FLOW_COMMAND_WRITES[lastCommand] ?? []).filter((name) => documents.includes(name))
+        : [],
+      pending: {
+        approvals: pendingApprovals ?? [],
+        decisions: (decisions?.items ?? [])
+          .filter((item) => item.status === 'OPEN')
+          .map((item) => ({
+            id: item.id,
+            question: redactFlowText(item.question ?? ''),
+            requiresUser: Boolean(item.requiresUser),
+            source: String(item.source ?? ''),
+            status: item.status,
+          })),
+        checks: (phaseGates?.checks ?? [])
+          .filter((check) => check.status !== 'PASS')
+          .map((check) => ({
+            id: check.id,
+            status: check.status,
+            evidence: String(check.evidence ?? ''),
+          })),
+      },
+      artifacts: FLOW_ENGINE_FILES
+        .filter(([name]) => documents.includes(name))
+        .map(([name, detail]) => ({ name, detail })),
+    },
+  };
+
+  return { nodes, edges, currentId, sequence: currentSequence, eventCount: events.length, narration };
+};
+
 const intentFolders = (await readdir(intentsDirectory, { withFileTypes: true }))
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
@@ -419,6 +903,7 @@ const intents = await Promise.all(
     const phaseGates = await readJsonFile(path.join(folderPath, 'checklist-fase-actual.json'));
     const traceability = await readJsonFile(path.join(folderPath, 'traceability.json'));
     const decisions = await readJsonFile(path.join(folderPath, 'decisions.json'));
+    const execution = await readExecution(path.resolve(intentsDirectory, '../telemetry', folder));
     const qualityReview = await readJsonFile(path.join(folderPath, 'quality-review.json'));
     const visualManifest = await readJsonFile(path.join(folderPath, 'visual-evidence.json'));
     const backlog = await readJsonFile(path.join(folderPath, 'backlog.json'));
@@ -509,6 +994,10 @@ const intents = await Promise.all(
       documents: files,
       chatAvailable: files.includes('audit.md'),
       conversation: extractConversation(runtimeEvents),
+      flow: {
+        ...buildIntentFlow(runtimeEvents, engineState, phaseGates, decisions, traceability, files, pendingApprovals),
+        execution: executionView(id, execution, engineState, phaseGates, decisions),
+      },
       phases: lifecycle.phases,
       phaseTransactions,
       timing: extractTiming(runtimeEvents, phaseTransactions),

@@ -10,3 +10,7 @@ aidlc/dashboard/public/intents.json
 
 # Generado por aidlc/dashboard/scripts/generate-map.mjs (npm run mapa)
 mapa-interactivo.html
+aidlc/dashboard/public/mapa-interactivo.html
+
+# test telemetry noise
+aidlc/spaces/default/telemetry/test-*/

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { appendFile, access, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { access, appendFile, readFile, rename, writeFile, beginTrace, finishTrace, traceStep } from './execution-trace.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
@@ -97,6 +98,8 @@ function parseArgs(argv) {
 
 /** @param {string} message @returns {never} */
 function fail(message) {
+  void traceStep('rechaza la operación por una comprobación bloqueante en', 'fail', 'method',
+    { method: 'fail', status: 'error', code: 'PRECONDITION_FAILED' });
   throw new Error(message);
 }
 
@@ -216,11 +219,14 @@ async function readEvents(directory) {
 
 /** @param {string} intentId @param {RuntimeEvent[]} events @returns {ReducedState} */
 function reduceState(intentId, events) {
+  void traceStep('reconstruye el estado desde', files.events, 'file', { method: 'reduceState', status: 'start' });
   let state = null;
   const approvals = new Map();
   const consumed = new Set();
   const decisions = new Map();
   for (const event of events) {
+    void traceStep('reproduce el evento histórico ' + event.event, files.events, 'file',
+      { method: 'reduceState', eventType: event.event, phase: event.phase ?? event.toPhase });
     if (event.event === 'decision.opened') {
       if (!event.decisionId || decisions.has(event.decisionId)) fail('ID de decisión ausente o duplicado.');
       decisions.set(event.decisionId, { id: event.decisionId, question: event.question, requiresUser: event.requiresUser, status: 'OPEN', source: event.source });
@@ -281,6 +287,8 @@ function reduceState(intentId, events) {
       consumed.add(event.approvalId);
     }
   }
+  void traceStep('ha reconstruido el estado', files.state, 'file',
+    { method: 'reduceState', phase: state?.phase, status: 'success', result: state?.status ?? 'SIN_ESTADO' });
   return { state, approvals, consumed, decisions };
 }
 
@@ -303,6 +311,8 @@ async function persistProjection(directory, intentId, events) {
 
 /** @param {string} phase @returns {GateDocument} */
 function gateDocument(phase) {
+  void traceStep('consulta la plantilla de ' + phase, 'phase-gate-policy.json', 'config',
+    { method: 'gateDocument', phase, status: 'start' });
   if (!phaseTemplates[phase]) fail(`No hay plantilla de gates para ${phase}; configura phase-gate-policy.json.`);
   return { version: 1, phase, checks: phaseTemplates[phase].map((check) => ({ ...check, status: 'PENDING', evidence: '' })) };
 }
@@ -478,12 +488,18 @@ async function renderAuditTables(directory, intentId, events) {
 }
 
 async function validateWithSchema(value, schemaRelativePath, label, errors) {
+  const before = errors.length;
+  await traceStep('comprueba ' + label + ' contra', path.basename(schemaRelativePath), 'schema',
+    { method: 'validateWithSchema', status: 'start' });
   const schemaPath = path.join(engineDirectory, schemaRelativePath);
   const schema = JSON.parse(await readFile(schemaPath, 'utf8'));
   const validate = ajv.compile(schema);
   if (!validate(value)) {
     for (const error of validate.errors ?? []) errors.push(`${label} ${error.instancePath || '/'} ${error.message}`);
   }
+  await traceStep('ha comprobado el formato de ' + label + ' con', path.basename(schemaRelativePath), 'schema',
+    { method: 'validateWithSchema', status: errors.length === before ? 'success' : 'error',
+      result: errors.length === before ? 'VALIDO' : 'FORMATO_INVALIDO' });
 }
 
 // Nombres históricos de evidencia por fase citados en eventos ya firmados.
@@ -504,6 +520,8 @@ async function evidenceFileExists(directory, evidencePath) {
 }
 
 async function validateIntent(directory, { requireState = false } = {}) {
+  await traceStep('inicia la validación estructural y de relaciones de', files.intent, 'file',
+    { method: 'validateIntent', status: 'start' });
   const errors = [];
   const warnings = [];
   const intentId = path.basename(directory).split('-')[0];
@@ -515,9 +533,12 @@ async function validateIntent(directory, { requireState = false } = {}) {
     await validateWithSchema(events[index], activeSchema('runtime-events.schema.json'), `${files.events}:${index + 1}`, errors);
   }
   for (const event of events) {
+    const before = errors.length;
     if (event.id && ['intent.opened', 'intent.adopted', 'conversation.message', 'decision.opened', 'decision.resolved', 'phase.transitioned', 'model.changed', 'gate.checked', 'approval.granted', 'approval.consumed', 'intent.blocked', 'intent.resumed', 'intent.completed'].includes(event.event) && !auditText.includes(event.timestamp)) {
       errors.push(files.audit + ' no registra el evento ' + event.event + ' de ' + event.timestamp + '; ejecuta sync.');
     }
+    await traceStep('comprueba la presencia de ' + event.event + ' en', files.audit, 'file',
+      { method: 'validateIntent', status: before === errors.length ? 'success' : 'error', eventType: event.event });
   }
   const statePath = path.join(directory, files.state);
   if (await exists(statePath)) {
@@ -529,6 +550,9 @@ async function validateIntent(directory, { requireState = false } = {}) {
       if (!reduced || reduced.phase !== state.phase || reduced.sequence !== state.sequence || reduced.status !== state.status) {
         errors.push(`${files.state} no coincide con la proyección del registro de eventos.`);
       }
+      await traceStep('contrasta fase, secuencia y estado con el diario en', files.state, 'file',
+        { method: 'validateIntent', phase: state.phase,
+          status: reduced && reduced.phase === state.phase && reduced.sequence === state.sequence && reduced.status === state.status ? 'success' : 'error' });
     } catch (error) { errors.push(error.message); }
   } else if (requireState) errors.push(`Falta ${files.state}; ejecuta init/adopt para habilitar transiciones controladas.`);
   else warnings.push(`Falta ${files.state}; no hay control persistente de fase para este intent.`);
@@ -540,6 +564,9 @@ async function validateIntent(directory, { requireState = false } = {}) {
     if (await exists(statePath) && gates.phase !== (await readJson(statePath)).phase) errors.push(`${files.gates} está en ${gates.phase}, pero el intent está en otra fase; ejecuta sync.`);
     const loggedChecks = new Map(events.filter((event) => event.event === 'gate.checked' && event.phase === gates.phase).map((event) => [event.checkId, event]));
     for (const check of gates.checks ?? []) {
+      const before = errors.length;
+      await traceStep('contrasta el gate con los eventos y su evidencia', check.id, 'check',
+        { method: 'validateIntent', phase: gates.phase, status: 'start' });
       const logged = loggedChecks.get(check.id);
       if (check.status !== (logged?.status ?? 'PENDING') || (check.status !== 'PENDING' && check.evidence !== logged?.evidence)) {
         errors.push(`Gate ${check.id}: ${files.gates} no coincide con runtime-events.jsonl; ejecuta sync o registra el cambio con check.`);
@@ -551,6 +578,9 @@ async function validateIntent(directory, { requireState = false } = {}) {
           if (!evidencePath.startsWith(`${directory}${path.sep}`) || !await evidenceFileExists(directory, evidencePath)) errors.push(`Gate ${check.id}: evidencia no encontrada o fuera del intent (${check.evidence}).`);
         } else errors.push(`Gate ${check.id}: la evidencia PASS debe usar file:<ruta-relativa> verificable.`);
       }
+      await traceStep('ha contrastado el gate', check.id, 'check',
+        { method: 'validateIntent', phase: gates.phase, status: before === errors.length ? 'success' : 'error',
+          result: 'Estado registrado: ' + check.status });
     }
   } else if (await exists(statePath)) errors.push(`Falta ${files.gates}; ejecuta sync.`);
 
@@ -577,12 +607,16 @@ async function validateIntent(directory, { requireState = false } = {}) {
     const seen = new Set();
     const duplicated = new Set();
     for (const item of items) {
+      await traceStep('comprueba que el ID no esté duplicado', item.id, 'backlog',
+        { method: 'validateIntent', status: seen.has(item.id) ? 'error' : 'success' });
       if (seen.has(item.id)) duplicated.add(item.id);
       seen.add(item.id);
     }
     for (const id of duplicated) errors.push(`backlog.json: ID duplicado ${id}.`);
     const byId = new Map(items.map((item) => [item.id, item]));
     for (const item of items) for (const dep of item.dependsOn ?? []) {
+      await traceStep('comprueba la dependencia ' + dep + ' de', item.id, 'backlog',
+        { method: 'validateIntent', status: dep !== item.id && byId.has(dep) ? 'success' : 'error' });
       if (dep === item.id) errors.push(`backlog.json: ${item.id} depende de sí mismo.`);
       else if (!byId.has(dep)) errors.push(`backlog.json: ${item.id} depende de ${dep}, que no existe.`);
     }
@@ -602,21 +636,30 @@ async function validateIntent(directory, { requireState = false } = {}) {
       visiting.delete(id);
       visited.add(id);
     };
-    for (const item of items) visitDeps(item.id);
+    for (const item of items) {
+      const before = errors.length;
+      visitDeps(item.id);
+      await traceStep('comprueba ciclos de dependencias desde', item.id, 'backlog',
+        { method: 'validateIntent', status: before === errors.length ? 'success' : 'error' });
+    }
   }
 
   const riskDocument = documents['risk-register.json'];
   if (riskDocument) for (const risk of riskDocument.risks ?? []) {
     if (!risk.reportFile) continue;
     const reportPath = path.resolve(directory, risk.reportFile);
+    const before = errors.length;
     if (!reportPath.startsWith(`${directory}${path.sep}`) || !await exists(reportPath)) {
       errors.push(`risk-register.json: ${risk.id} declara un reportFile inexistente (${risk.reportFile}).`);
     }
+    await traceStep('comprueba el informe del riesgo ' + risk.id + ' en', 'risk-register.json', 'file',
+      { method: 'validateIntent', status: before === errors.length ? 'success' : 'error' });
   }
 
   const visualDocument = documents['visual-evidence.json'];
   if (visualDocument) for (const criterion of visualDocument.criteria ?? []) {
     for (const evidence of criterion.evidence ?? []) {
+      const before = errors.length;
       const inIntent = path.resolve(directory, evidence);
       const inVisual = path.resolve(directory, 'visual-evidence', evidence);
       const inside = (candidate) => candidate.startsWith(`${directory}${path.sep}`);
@@ -625,23 +668,31 @@ async function validateIntent(directory, { requireState = false } = {}) {
       } else if (!await exists(inIntent) && !await exists(inVisual)) {
         errors.push(`visual-evidence.json: el criterio ${criterion.id} cita evidencia inexistente (${evidence}).`);
       }
+      await traceStep('comprueba una evidencia visual del criterio ' + criterion.id + ' en', 'visual-evidence.json', 'file',
+        { method: 'validateIntent', status: before === errors.length ? 'success' : 'error' });
     }
   }
 
   const qualityDocument = documents['quality-review.json'];
   if (qualityDocument) for (const reviewed of qualityDocument.reviewedFiles ?? []) {
     if (!reviewed.file) continue;
+    await traceStep('comprueba la vigencia de la revisión de ' + reviewed.file + ' en', 'quality-review.json', 'file',
+      { method: 'validateIntent', status: 'start' });
     let reviewedPath = null;
     for (const candidate of [path.resolve(repositoryRoot, reviewed.file), path.resolve(repositoryRoot, '..', reviewed.file)]) {
       if (await exists(candidate)) { reviewedPath = candidate; break; }
     }
     if (!reviewedPath) {
       warnings.push(`quality-review.json: el archivo revisado ya no existe (${reviewed.file}); la revisión puede estar caducada.`);
+      await traceStep('detecta una fuente revisada que ya no existe en', 'quality-review.json', 'file',
+        { method: 'validateIntent', status: 'warning', code: 'REVIEW_SOURCE_MISSING' });
       continue;
     }
     if (reviewed.sha256) {
       const digest = createHash('sha256').update(await readFile(reviewedPath)).digest('hex');
       if (digest !== reviewed.sha256) warnings.push(`quality-review.json caducado: ${reviewed.file} cambió desde la revisión.`);
+      await traceStep(digest !== reviewed.sha256 ? 'detecta una revisión caducada en' : 'confirma que la fuente revisada no cambió en',
+        'quality-review.json', 'file', { method: 'validateIntent', status: digest !== reviewed.sha256 ? 'warning' : 'success' });
     }
   }
 
@@ -651,18 +702,29 @@ async function validateIntent(directory, { requireState = false } = {}) {
     await validateWithSchema(decisionsDocument, 'schemas/decisions.schema.json', files.decisions, errors);
     const reducedDecisions = [...reduceState(intentId, events).decisions.values()];
     if (JSON.stringify(reducedDecisions) !== JSON.stringify(decisionsDocument.items)) errors.push(files.decisions + ' no coincide con los eventos; ejecuta sync.');
+    await traceStep('contrasta las decisiones con el diario en', files.decisions, 'file',
+      { method: 'validateIntent', status: JSON.stringify(reducedDecisions) === JSON.stringify(decisionsDocument.items) ? 'success' : 'error' });
+    for (const decision of decisionsDocument.items ?? []) {
+      await traceStep('consulta el estado de la decisión', decision.id, 'decision',
+        { method: 'validateIntent', result: decision.status, status: 'info' });
+    }
   } else if (requireState) errors.push('Falta ' + files.decisions + '; registra explícitamente las decisiones abiertas antes de avanzar.');
 
   const intentMarkdown = await readFile(path.join(directory, files.intent), 'utf8').catch(() => '');
   if (intentMarkdown) {
     const registeredQuestions = [...reduceState(intentId, events).decisions.values()]
       .map((decision) => normalizeQuestion(decision.question ?? ''));
+    let questionIndex = 0;
     for (const question of extractOpenQuestions(intentMarkdown)) {
+      questionIndex++;
       const normalized = normalizeQuestion(question);
       const registered = registeredQuestions.some((candidate) =>
         candidate && normalized.length >= 15 &&
         (candidate === normalized || candidate.includes(normalized) || normalized.includes(candidate)));
       if (!registered) warnings.push(`Pregunta en ${files.intent} sin decisión registrada: ${question.slice(0, 100)}`);
+      await traceStep('contrasta la pregunta ' + questionIndex + ' con las decisiones registradas en', files.intent, 'file',
+        { method: 'validateIntent', status: registered ? 'success' : 'warning',
+          code: registered ? 'QUESTION_REGISTERED' : 'QUESTION_WITHOUT_DECISION' });
     }
   }
 
@@ -688,6 +750,9 @@ async function validateIntent(directory, { requireState = false } = {}) {
     const linkedCriteria = new Set((trace.links ?? []).map((link) => normalizeCriterion(link.criterion)));
     for (const criterion of sourceCriteria) if (!linkedCriteria.has(criterion)) errors.push(files.traceability + ': criterio de aceptación sin enlace (' + criterion + ').');
     for (const [index, link] of (trace.links ?? []).entries()) {
+      const before = errors.length;
+      await traceStep('comprueba criterio, tareas y evidencias del enlace ' + (index + 1) + ' en', files.traceability, 'file',
+        { method: 'validateIntent', status: 'start' });
       if (!acceptanceSection.includes(link.criterion)) errors.push(`${files.traceability} link ${index + 1}: criterio no encontrado en intent.md.`);
       for (const itemId of link.backlogItemIds ?? []) if (!itemIds.has(itemId)) errors.push(`${files.traceability} link ${index + 1}: backlog ID inexistente ${itemId}.`);
       if (link.verification === 'PASS' && !link.evidenceFiles?.length) errors.push(`${files.traceability} link ${index + 1}: PASS requiere evidencia.`);
@@ -699,26 +764,40 @@ async function validateIntent(directory, { requireState = false } = {}) {
         const sourcePath = path.resolve(repositoryRoot, source);
         if (!sourcePath.startsWith(`${repositoryRoot}${path.sep}`) || !await exists(sourcePath)) errors.push(`${files.traceability} link ${index + 1}: fichero de código no encontrado/fuera del repo (${source}).`);
       }
+      await traceStep('ha comprobado el enlace ' + (index + 1) + ' de', files.traceability, 'file',
+        { method: 'validateIntent', status: before === errors.length ? 'success' : 'error' });
     }
   } else if (statePhase && phaseIds.indexOf(statePhase) >= phaseIds.indexOf('SPECIFICATION')) {
     errors.push(`Falta ${files.traceability}; desde SPECIFICATION la trazabilidad requisito→backlog es obligatoria.`);
   } else warnings.push(`Falta ${files.traceability}; la trazabilidad requisito→backlog→código/evidencia no se comprueba.`);
 
+  await traceStep('finaliza la validación de relaciones de', files.intent, 'file',
+    { method: 'validateIntent', status: errors.length ? 'error' : warnings.length ? 'warning' : 'success',
+      result: errors.length + ' errores; ' + warnings.length + ' avisos' });
   return { ok: errors.length === 0, errors, warnings };
 }
 
 async function ensurePhaseArtifacts(directory, phase) {
+  await traceStep('consulta los artefactos y gates requeridos para ' + phase + ' en', 'phase-gate-policy.json', 'config',
+    { method: 'ensurePhaseArtifacts', phase, status: 'start' });
   const checks = phaseTemplates[phase] ?? [];
   const blockers = [];
   const requiredArtifacts = gatePolicy.phases.find((entry) => entry.phase === phase)?.requiredArtifacts ?? [];
   for (const artifact of requiredArtifacts) {
+    const before = blockers.length;
     const artifactPath = path.resolve(directory, artifact);
     if (!artifactPath.startsWith(`${directory}${path.sep}`) || !await exists(artifactPath)) blockers.push(`artefacto requerido ausente/fuera del intent: ${artifact}`);
+    await traceStep('comprueba el artefacto requerido', artifact, 'file',
+      { method: 'ensurePhaseArtifacts', phase, status: before === blockers.length ? 'success' : 'error' });
   }
   for (const check of checks) {
+    const before = blockers.length;
     const gate = (await readJson(path.join(directory, files.gates))).checks.find((entry) => entry.id === check.id);
     if (!gate || gate.status !== 'PASS') blockers.push(`${check.id} no está PASS`);
     else if (!gate.evidence.startsWith('file:')) blockers.push(`${check.id} carece de evidencia verificable`);
+    await traceStep('comprueba si el gate permite avanzar', check.id, 'check',
+      { method: 'ensurePhaseArtifacts', phase, status: before === blockers.length ? 'success' : 'error',
+        result: gate?.status ?? 'NO_DISPONIBLE' });
   }
   if (phase === 'CONSTRUCTION') {
     const backlog = await readJson(path.join(directory, files.backlog), { items: [] });
@@ -741,7 +820,13 @@ async function ensurePhaseArtifacts(directory, phase) {
 }
 
 function assertNoBlockingDecisions(decisions) {
-  const open = [...decisions.values()].filter((decision) => decision.requiresUser && decision.status === 'OPEN');
+  const open = [...decisions.values()].filter((decision) => {
+    const blocks = decision.requiresUser && decision.status === 'OPEN';
+    void traceStep('comprueba si bloquea el avance la decisión', decision.id, 'decision',
+      { method: 'assertNoBlockingDecisions', status: blocks ? 'warning' : 'success',
+        result: blocks ? 'REQUIERE_RESPUESTA_USUARIO' : 'NO_BLOQUEA' });
+    return blocks;
+  });
   if (open.length) fail('Decisiones que requieren respuesta del usuario: ' + open.map((decision) => decision.id + ': ' + decision.question).join('; '));
 }
 
@@ -752,9 +837,15 @@ async function findApproval(directory, approvalId) {
 }
 
 async function requireApproval(directory, approvalId, action, target) {
+  await traceStep('busca la aprobación ' + approvalId + ' para ' + action + ' en', files.events, 'file',
+    { method: 'requireApproval', status: 'start' });
   const found = await findApproval(directory, approvalId);
+  await traceStep('comprueba que la aprobación exista y no esté consumida en', files.events, 'file',
+    { method: 'requireApproval', status: found.approval && !found.consumed ? 'success' : 'error' });
   if (!found.approval || found.consumed) fail('Aprobación inexistente o ya consumida.');
   if (found.approval.action !== action || found.approval.target !== target) fail(`Aprobación no coincide: se necesita ${action} sobre ${target}.`);
+  await traceStep('ha comprobado acción y alcance de la aprobación en', files.events, 'file',
+    { method: 'requireApproval', status: 'success' });
   return found;
 }
 
@@ -1056,6 +1147,7 @@ async function executeCli() {
         ...(recordedModel ? { model: recordedModel } : {}),
       };
     } else if (operation === 'resolve') {
+      await traceStep('está consultando la decisión', decisionId, 'decision');
       const decision = reduced.decisions.get(decisionId);
       const resolution = String(options.resolution ?? '');
       if (!decisionId || !decision || decision.status !== 'OPEN' || !resolution || !actor) fail('decision resolve requiere una decisión OPEN, --resolution y --actor.');
@@ -1063,6 +1155,7 @@ async function executeCli() {
         if (actor !== 'user' || !process.stdin.isTTY || !process.stdout.isTTY) fail('La decisión requiere respuesta directa del usuario en un terminal interactivo.');
         const phrase = 'RESOLVE ' + intentId + ' ' + decisionId;
         const terminal = readline.createInterface({ input: process.stdin, output: process.stdout });
+        await traceStep('espera tu confirmación para resolver', decisionId, 'decision', { status: 'waiting' });
         const answer = await terminal.question('Para registrar la respuesta del usuario, escribe exactamente:\\n' + phrase + '\\n> ');
         terminal.close();
         if (answer.trim() !== phrase) fail('Resolución cancelada: confirmación no coincide.');
@@ -1152,6 +1245,7 @@ async function executeCli() {
     if (!action || !target || !actor) fail('approve requiere --action, --target y --actor.');
     const phrase = `APPROVE ${intentId} ${action} ${target}`;
     const terminal = readline.createInterface({ input: process.stdin, output: process.stdout });
+    await traceStep('espera la confirmación escrita del usuario para', 'approve', 'command', { status: 'waiting' });
     const answer = await terminal.question(`Para autorizar ${action} sobre ${target}, escribe exactamente:\n${phrase}\n> `);
     terminal.close();
     if (answer.trim() !== phrase) fail('Aprobación cancelada: confirmación no coincide.');
@@ -1300,6 +1394,8 @@ async function executeCli() {
 }
 
 async function withIntentLock(directory, callback) {
+  await traceStep('solicita acceso exclusivo al intent mediante', 'withIntentLock', 'method',
+    { method: 'withIntentLock', status: 'start' });
   await mkdir(directory, { recursive: true });
   const lockDirectory = path.join(directory, '.intent-engine.lock');
   try {
@@ -1315,19 +1411,36 @@ async function withIntentLock(directory, callback) {
       try { stale = Date.now() - (await stat(lockDirectory)).mtimeMs > 300_000; } catch {}
     }
     if (!stale) fail(`Hay otra operación del motor en curso (${lockDirectory}).`);
+    await traceStep('detecta y retira un bloqueo sin proceso propietario en', 'withIntentLock', 'method',
+      { method: 'withIntentLock', status: 'warning' });
     await rm(lockDirectory, { recursive: true, force: true });
     await mkdir(lockDirectory);
   }
   await writeFile(path.join(lockDirectory, 'owner.json'), JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() }));
+  await traceStep('ha adquirido el acceso exclusivo mediante', 'withIntentLock', 'method',
+    { method: 'withIntentLock', status: 'success' });
   try { return await callback(); }
-  finally { await rm(lockDirectory, { recursive: true, force: true }); }
+  finally {
+    await rm(lockDirectory, { recursive: true, force: true });
+    await traceStep('ha liberado el acceso exclusivo mediante', 'withIntentLock', 'method',
+      { method: 'withIntentLock', status: 'success' });
+  }
 }
 
 async function cli() {
   const { command, directory: input } = parseArgs(process.argv.slice(2));
   const directory = resolveIntentDirectory(input);
-  if (['status', 'validate'].includes(command)) return executeCli();
-  return withIntentLock(directory, executeCli);
+  await beginTrace(directory, path.join(spaceRoot, 'telemetry'), command,
+    { schema: engineSchemasDirectory, config: phasesDirectory });
+  try {
+    const result = ['status', 'validate'].includes(command)
+      ? await executeCli() : await withIntentLock(directory, executeCli);
+    await finishTrace(!process.exitCode);
+    return result;
+  } catch (error) {
+    await finishTrace(false);
+    throw error;
+  }
 }
 
 export { appendEvent, assertNoBlockingDecisions, isRecordedModel, lastRecordedModel, phaseIds, readEvents, reduceState, resolveModel, validateIntent };

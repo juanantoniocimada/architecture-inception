@@ -15,6 +15,12 @@
         Intents
         <span class="nav-count">{{ intents().length }}</span>
       </a>
+      <a class="nav-item" href="/mapa-interactivo.html" target="_blank" rel="noopener noreferrer"
+        title="Grafo interactivo del recorrido de los intents por el motor AI-DLC">
+        <span class="nav-icon" aria-hidden="true">◉</span>
+        Mapa interactivo
+        <span class="nav-external" aria-hidden="true">↗</span>
+      </a>
       <span class="nav-item disabled">
         <span class="nav-icon" aria-hidden="true">⌁</span>
         Espacios
@@ -203,9 +209,15 @@
               </button>
               <span class="detail-label">Detalle del intent {{ intent.id }}</span>
               <h2 id="intent-detail-title">{{ intent.title }}</h2>
-              <p>{{ intent.description }}</p>
             </div>
             <strong class="status-pill"><i aria-hidden="true"></i>{{ intent.status }}</strong>
+          </div>
+
+          <div class="intent-flow-section">
+            <app-intent-flow
+              [flow]="intent.flow"
+              [intentSlug]="intent.slug"
+            />
           </div>
 
           <div class="detail-tabs" role="tablist" aria-label="Secciones del intent">

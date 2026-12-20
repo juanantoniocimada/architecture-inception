@@ -107,6 +107,22 @@ todavía no se han creado.
 - Crear una interfaz moderna e intuitiva. El usuario indicará más adelante qué
   elementos y comportamientos del sistema antiguo deben conservarse.
 
+## Acuerdos operativos confirmados (2026-12-20)
+
+Comunicados por el usuario en esta fecha:
+
+- Los entornos actuales están en DEV. Para la migración no se duplicarán los
+  entornos de momento: solo se cambiará el nombre del proyecto en Dokploy. Se
+  gestiona en el intent 009; el nombre nuevo concreto no se ha indicado.
+- Todo intent que vaya a tocar la base de datos debe tocar también
+  `ideal-casa-database/scripts/migrate.py`, el script que pasa la base legacy a
+  la nueva. La regla aplica a los intents pendientes que modifiquen la BD.
+- El tratamiento SEO de la fuente legacy (URL del admin, metadatos, sitemaps,
+  robots.txt y canonical) se analiza en el intent 011.
+
+Estos son acuerdos del usuario, no resultados verificados. Cada intent conserva
+su estado y su evidencia en su propio `intent.md` y `audit.md`.
+
 ## Sistemas y carpetas
 
 Las carpetas están al mismo nivel que `architecture-inception/` en el workspace:

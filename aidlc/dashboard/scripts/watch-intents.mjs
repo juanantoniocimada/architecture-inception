@@ -7,6 +7,7 @@ const dashboardDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.u
 const repositoryDirectory = path.resolve(dashboardDirectory, '../..');
 const watchedRoots = [
   path.resolve(dashboardDirectory, '../spaces/default/intents'),
+  path.resolve(dashboardDirectory, '../spaces/default/telemetry'),
   path.resolve(dashboardDirectory, '../spaces/default/memory'),
   path.resolve(dashboardDirectory, '../engine'),
   path.resolve(repositoryDirectory, '../ideal-casa-database'),
@@ -15,10 +16,10 @@ const watchedRoots = [
   ),
 ];
 const ignoredDirectories = new Set(['.git', 'node_modules', '.angular', 'dist', '.venv', 'data']);
-const generators = [
-  path.join(dashboardDirectory, 'scripts/generate-intents.mjs'),
-  path.join(dashboardDirectory, 'scripts/generate-map.mjs'),
-];
+// La telemetría solo refresca la frase; cambios de ficheros actualizan también
+// el mapa global para que los enlaces de nuevos intents/decisiones existan.
+const generators = [path.join(dashboardDirectory, 'scripts/generate-intents.mjs')];
+let mapRequested = false;
 let lastSnapshot = '';
 let generationTimer;
 let generationRunning = false;
@@ -61,8 +62,11 @@ const runGenerator = () => {
     return;
   }
   generationRunning = true;
+  const pendingGenerators = [...generators];
+  if (mapRequested) pendingGenerators.push(path.join(dashboardDirectory, 'scripts/generate-map.mjs'));
+  mapRequested = false;
   const runNext = (index) => {
-    if (index >= generators.length) {
+    if (index >= pendingGenerators.length) {
       generationRunning = false;
       if (generationRequestedWhileRunning) {
         generationRequestedWhileRunning = false;
@@ -70,7 +74,7 @@ const runGenerator = () => {
       }
       return;
     }
-    const child = spawn(process.execPath, [generators[index]], { cwd: dashboardDirectory, stdio: 'inherit' });
+    const child = spawn(process.execPath, [pendingGenerators[index]], { cwd: dashboardDirectory, stdio: 'inherit' });
     child.on('error', (error) => {
       console.error('No se pudo regenerar con ' + generators[index] + ':', error);
       runNext(index + 1);
@@ -89,11 +93,13 @@ const scheduleGeneration = () => {
 };
 
 lastSnapshot = await snapshot();
-console.log('Observando motor, memoria, intents, evidencias, scripts SQL y código del proyecto (regenera dashboard y mapa interactivo)…');
+console.log('Observando intents y ejecución del motor; el mapa global se actualiza al cambiar sus fuentes.');
 setInterval(async () => {
   try {
     const currentSnapshot = await snapshot();
     if (currentSnapshot !== lastSnapshot) {
+      const graphSources = (value) => value.split('\n').filter((line) => !line.includes('/telemetry/')).join('\n');
+      if (graphSources(currentSnapshot) !== graphSources(lastSnapshot)) mapRequested = true;
       lastSnapshot = currentSnapshot;
       scheduleGeneration();
     }

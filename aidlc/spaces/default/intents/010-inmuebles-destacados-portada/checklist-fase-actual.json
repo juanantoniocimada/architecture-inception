@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "phase": "DISCOVERY",
+  "phase": "OUTCOME_REVIEW",
   "checks": [
     {
-      "id": "problem-and-evidence",
-      "description": "El problema y la evidencia inicial están documentados.",
-      "status": "PENDING",
-      "evidence": ""
+      "id": "outcome-review",
+      "description": "Resultado, métricas disponibles y pendientes están documentados.",
+      "status": "PASS",
+      "evidence": "file:outcome-review.md"
     }
   ]
 }

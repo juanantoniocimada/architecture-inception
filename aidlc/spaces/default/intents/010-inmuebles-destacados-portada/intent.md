@@ -111,4 +111,8 @@ orden es relevante, queda respaldado por un campo de prioridad o posición.
 - No sustituir el texto legacy por contenido inventado.
 - No cambiar DNS, correo ni infraestructura.
 - No avanzar a la migración final como parte de este intent.
+- Si este intent llega a modificar la base de datos, el cambio debe incorporarse
+  también a `ideal-casa-database/scripts/migrate.py`, el script que pasa la base
+  legacy a la nueva (acuerdo del usuario de 2026-12-20). Esto no amplía el
+  análisis de la base legacy acordado en este intent.
 - Separar siempre hechos confirmados, observaciones, pendientes y bloqueos.

@@ -1,0 +1,21 @@
+{"type":"start","runId":"1797769096839-94d8227d-ddd6-4a4d-8ef8-20751c2e8ed5","pid":89150,"command":"approve","timestamp":"2026-12-20T12:18:16.840Z"}
+{"type":"step","step":{"index":1,"timestamp":"2026-12-20T12:18:16.840Z","action":"inicia","target":"approve","kind":"command","status":"info"},"timestamp":"2026-12-20T12:18:16.840Z"}
+{"type":"step","step":{"index":2,"timestamp":"2026-12-20T12:18:16.840Z","action":"solicita acceso exclusivo al intent mediante","target":"withIntentLock","kind":"method","status":"start","method":"withIntentLock"},"timestamp":"2026-12-20T12:18:16.840Z"}
+{"type":"step","step":{"index":3,"timestamp":"2026-12-20T12:18:16.841Z","action":"ha adquirido el acceso exclusivo mediante","target":"withIntentLock","kind":"method","status":"success","method":"withIntentLock"},"timestamp":"2026-12-20T12:18:16.841Z"}
+{"type":"step","step":{"index":4,"timestamp":"2026-12-20T12:18:16.842Z","action":"espera la confirmación escrita del usuario para","target":"approve","kind":"command","status":"waiting"},"timestamp":"2026-12-20T12:18:16.842Z"}
+{"type":"heartbeat","timestamp":"2026-12-20T12:18:18.842Z"}
+{"type":"heartbeat","timestamp":"2026-12-20T12:18:20.843Z"}
+{"type":"heartbeat","timestamp":"2026-12-20T12:18:22.844Z"}
+{"type":"step","step":{"index":5,"timestamp":"2026-12-20T12:18:24.220Z","action":"está leyendo","target":"runtime-events.jsonl","kind":"file","status":"start","operationId":"384d4bd2-799e-428f-8369-033063a30f67"},"timestamp":"2026-12-20T12:18:24.220Z"}
+{"type":"step","step":{"index":6,"timestamp":"2026-12-20T12:18:24.221Z","action":"ha leído","target":"runtime-events.jsonl","kind":"file","status":"success","durationMs":1.01,"operationId":"384d4bd2-799e-428f-8369-033063a30f67"},"timestamp":"2026-12-20T12:18:24.221Z"}
+{"type":"step","step":{"index":7,"timestamp":"2026-12-20T12:18:24.223Z","action":"está añadiendo un registro a","target":"runtime-events.jsonl","kind":"file","status":"start","operationId":"1f9c9a0b-d69a-4138-9fb4-c8d22adf0df3"},"timestamp":"2026-12-20T12:18:24.223Z"}
+{"type":"step","step":{"index":8,"timestamp":"2026-12-20T12:18:24.224Z","action":"ha añadido el registro a","target":"runtime-events.jsonl","kind":"file","status":"success","durationMs":0.76,"operationId":"1f9c9a0b-d69a-4138-9fb4-c8d22adf0df3"},"timestamp":"2026-12-20T12:18:24.224Z"}
+{"type":"step","step":{"index":9,"timestamp":"2026-12-20T12:18:24.224Z","action":"busca","target":"audit.md","kind":"file","status":"start","operationId":"4351d196-3e89-45b6-a7cb-c0c56f5fef79"},"timestamp":"2026-12-20T12:18:24.224Z"}
+{"type":"step","step":{"index":10,"timestamp":"2026-12-20T12:18:24.225Z","action":"ha encontrado","target":"audit.md","kind":"file","status":"success","durationMs":0.24,"operationId":"4351d196-3e89-45b6-a7cb-c0c56f5fef79"},"timestamp":"2026-12-20T12:18:24.225Z"}
+{"type":"step","step":{"index":11,"timestamp":"2026-12-20T12:18:24.225Z","action":"está leyendo","target":"audit.md","kind":"file","status":"start","operationId":"e09926e8-5a8e-49f3-b3bb-26c9ed3325fc"},"timestamp":"2026-12-20T12:18:24.225Z"}
+{"type":"step","step":{"index":12,"timestamp":"2026-12-20T12:18:24.225Z","action":"ha leído","target":"audit.md","kind":"file","status":"success","durationMs":0.32,"operationId":"e09926e8-5a8e-49f3-b3bb-26c9ed3325fc"},"timestamp":"2026-12-20T12:18:24.225Z"}
+{"type":"step","step":{"index":13,"timestamp":"2026-12-20T12:18:24.225Z","action":"está escribiendo","target":"audit.md","kind":"file","status":"start","operationId":"ad93ae6e-2fff-4ad4-aff5-2ff39d3f6d3b"},"timestamp":"2026-12-20T12:18:24.225Z"}
+{"type":"step","step":{"index":14,"timestamp":"2026-12-20T12:18:24.226Z","action":"ha escrito","target":"audit.md","kind":"file","status":"success","durationMs":0.61,"operationId":"ad93ae6e-2fff-4ad4-aff5-2ff39d3f6d3b"},"timestamp":"2026-12-20T12:18:24.226Z"}
+{"type":"step","step":{"index":15,"timestamp":"2026-12-20T12:18:24.228Z","action":"ha liberado el acceso exclusivo mediante","target":"withIntentLock","kind":"method","status":"success","method":"withIntentLock"},"timestamp":"2026-12-20T12:18:24.228Z"}
+{"type":"step","step":{"index":16,"timestamp":"2026-12-20T12:18:24.229Z","action":"ha terminado","target":"approve","kind":"command","status":"success"},"timestamp":"2026-12-20T12:18:24.229Z"}
+{"type":"finish","status":"completed","timestamp":"2026-12-20T12:18:24.229Z"}

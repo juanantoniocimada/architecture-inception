@@ -1,5 +1,13 @@
 # Auditoría
 
+## Acuerdo confirmado por el usuario (2026-12-20)
+
+Todo intent que vaya a tocar la base de datos debe tocar también
+`ideal-casa-database/scripts/migrate.py`, el script que pasa la base legacy a la
+nueva. Este intent contempla cambios de BD solo si son necesarios para
+“Otros municipios”; cualquier cambio debe reflejarse en ese script. No se han
+ejecutado cambios en la base ni se han avanzado fases por este acuerdo.
+
 ## Eventos del motor determinista
 
 ### Intent inicializado
@@ -66,3 +74,6 @@
 > - Modificar URLs existentes sin documentarlo.
 > - Cambiar DNS, correo o infraestructura.
 > - Rediseñar completamente la navegación.
+
+### Mensaje — user — 2026-12-20T10:08:53.020Z
+> todos los intents que vayan a tocar la base de datos deben tocar el script que pasaba la bd legacy a la nueva
