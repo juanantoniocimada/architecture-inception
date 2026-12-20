@@ -271,13 +271,18 @@ export class App implements OnDestroy {
   private sourceGeneratedAt = '';
 
   protected readonly intents = signal<IntentTask[]>([]);
+  protected readonly users = signal<Array<{ id: string; username: string; password: string; role: string; createdAt: string }>>([]);
+  protected readonly usersError = signal<string | null>(null);
+  protected readonly businessPrompt = signal('');
+  protected readonly promptSaving = signal(false);
+  protected readonly promptSaved = signal(false);
   protected readonly section = signal<'intents'>('intents');
   protected readonly loading = signal(true);
   protected readonly loadError = signal('');
   protected readonly search = signal('');
   protected readonly selectedArea = signal('Todas');
   protected readonly selectedIntent = signal<IntentTask | null>(null);
-  protected readonly detailTab = signal<'summary' | 'backlog' | 'risks' | 'code' | 'audit' | 'evidence'>('summary');
+  protected readonly detailTab = signal<'summary' | 'backlog' | 'risks' | 'code' | 'audit' | 'evidence' | 'business'>('business');
   protected readonly detailVisible = signal(false);
   protected readonly generatedAt = signal('');
   protected readonly selectedDocument = signal('');
@@ -432,6 +437,14 @@ export class App implements OnDestroy {
   constructor() {
     this.refreshTimer = setInterval(() => this.refreshIntents(false), 5000);
     this.refreshIntents(true);
+    this.loadUsers();
+  }
+
+  private loadUsers(): void {
+    this.http.get<Array<{ id: string; username: string; password: string; role: string; createdAt: string }>>('/api/users').subscribe({
+      next: (users) => { this.users.set(users); this.usersError.set(null); },
+      error: () => { this.usersError.set('No se pudo cargar usuarios (¿backend inception en :3015?)'); },
+    });
   }
 
   ngOnDestroy(): void {
@@ -502,14 +515,14 @@ export class App implements OnDestroy {
     this.closeDocument();
   }
 
-  protected selectDetailTab(tab: 'summary' | 'backlog' | 'risks' | 'code' | 'audit' | 'evidence'): void {
+  protected selectDetailTab(tab: 'summary' | 'backlog' | 'risks' | 'code' | 'audit' | 'evidence' | 'business'): void {
     this.detailTab.set(tab);
   }
 
 
   protected selectIntent(intent: IntentTask): void {
     this.selectedIntent.set(intent);
-    this.detailTab.set('summary');
+    this.detailTab.set('business');
     this.selectedDocument.set('');
     this.selectedEvidence.set(null);
     this.selectedComplexityFunction.set(null);
@@ -522,7 +535,28 @@ export class App implements OnDestroy {
     this.activePhaseIndex.set(this.phaseIndexForTransactions(intent, transactions));
     this.auditEvents.set([]);
     this.auditContent.set('');
+    this.businessPrompt.set('');
+    this.promptSaved.set(false);
     this.loadAudit(intent);
+    this.loadBusinessPrompt(intent);
+  }
+
+  private loadBusinessPrompt(intent: IntentTask): void {
+    this.http.get<{ initialPrompt?: string | null }>(`/api/intents/${encodeURIComponent(intent.slug)}`).subscribe({
+      next: (data) => this.businessPrompt.set(data.initialPrompt ?? ''),
+      error: () => this.businessPrompt.set(''),
+    });
+  }
+
+  protected saveBusinessPrompt(): void {
+    const intent = this.selectedIntent();
+    if (!intent || this.promptSaving()) return;
+    this.promptSaving.set(true);
+    this.promptSaved.set(false);
+    this.http.put(`/api/intents/${encodeURIComponent(intent.slug)}/prompt`, { initialPrompt: this.businessPrompt() }).subscribe({
+      next: () => { this.promptSaving.set(false); this.promptSaved.set(true); },
+      error: () => { this.promptSaving.set(false); this.promptSaved.set(false); },
+    });
   }
 
   private loadAudit(intent: IntentTask): void {

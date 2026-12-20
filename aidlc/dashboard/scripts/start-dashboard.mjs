@@ -7,10 +7,13 @@ import { startExecutionServer } from './execution-server.mjs';
 
 const dashboardDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const observationServer = await startExecutionServer(path.resolve(dashboardDirectory, '../spaces/default/telemetry'));
+const inceptionBackend = process.env.INCEPTION_BACKEND_URL ?? 'http://127.0.0.1:3015';
 const proxyDirectory = await mkdtemp(path.join(os.tmpdir(), 'aidlc-proxy-'));
 const proxyFile = path.join(proxyDirectory, 'proxy.json');
 await writeFile(proxyFile, JSON.stringify({
   '/api/engine-execution': { target: 'http://127.0.0.1:' + observationServer.port, secure: false, timeout: 0 },
+  '/api/users': { target: inceptionBackend, secure: false, pathRewrite: { '^/api': '' } },
+  '/api/intents': { target: inceptionBackend, secure: false, pathRewrite: { '^/api': '' } },
 }));
 const children = [
   spawn(process.execPath, ['scripts/watch-intents.mjs'], {

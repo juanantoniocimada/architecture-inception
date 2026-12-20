@@ -35,6 +35,23 @@
       <span class="live-dot" aria-hidden="true"></span>
       Datos generados desde intents y memoria
     </div>
+
+    <div class="sidebar-users">
+      <p>Usuarios</p>
+      @if (usersError()) {
+        <small class="users-error">{{ usersError() }}</small>
+      } @else {
+        @for (u of users(); track u.id) {
+          <div class="user-row">
+            <span class="user-name">{{ u.username }}</span>
+            <small class="user-role">{{ u.role }}</small>
+          </div>
+        }
+        @if (users().length === 0) {
+          <small class="users-empty">Sin usuarios</small>
+        }
+      }
+    </div>
   </aside>
 
   <main>
@@ -224,6 +241,15 @@
             <button
               type="button"
               role="tab"
+              [class.active]="detailTab() === 'business'"
+              [attr.aria-selected]="detailTab() === 'business'"
+              (click)="selectDetailTab('business')"
+            >
+              Negocio
+            </button>
+            <button
+              type="button"
+              role="tab"
               [class.active]="detailTab() === 'summary'"
               [attr.aria-selected]="detailTab() === 'summary'"
               (click)="selectDetailTab('summary')"
@@ -286,9 +312,9 @@
 
           <div
             class="detail-grid"
-            [class.focus-view]="detailTab() === 'backlog' || detailTab() === 'risks' || detailTab() === 'audit' || detailTab() === 'evidence'"
+            [class.focus-view]="detailTab() === 'backlog' || detailTab() === 'risks' || detailTab() === 'audit' || detailTab() === 'evidence' || detailTab() === 'business'"
           >
-            <div [class.audit-hidden]="detailTab() === 'backlog' || detailTab() === 'risks' || detailTab() === 'audit' || detailTab() === 'evidence'">
+            <div [class.audit-hidden]="detailTab() === 'backlog' || detailTab() === 'risks' || detailTab() === 'audit' || detailTab() === 'evidence' || detailTab() === 'business'">
               @if (detailTab() === 'summary') {
               @if (intent.phases.length > 0) {
                 <div class="detail-section phase-section">
@@ -532,6 +558,33 @@
 
               }
             </div>
+
+            @if (detailTab() === 'business') {
+              <div class="detail-section business-detail">
+                <div class="section-heading-inline">
+                  <div>
+                    <span>Negocio</span>
+                    <p>Petición inicial de negocio para este intent (vinculado a la BD de inception).</p>
+                  </div>
+                  <div class="business-prompt-actions">
+                    @if (promptSaved()) { <span class="prompt-saved">Guardado</span> }
+                    <button type="button" class="prompt-save" (click)="saveBusinessPrompt()" [disabled]="promptSaving()">
+                      {{ promptSaving() ? 'Guardando…' : 'Guardar' }}
+                    </button>
+                  </div>
+                </div>
+                <label class="detail-label" for="business-prompt">Initial prompt</label>
+                <textarea
+                  id="business-prompt"
+                  class="business-prompt-input"
+                  rows="8"
+                  placeholder="Ej: Mejorar la estética de..."
+                  [value]="businessPrompt()"
+                  (input)="businessPrompt.set($any($event.target).value); promptSaved.set(false)"
+                ></textarea>
+                <small class="prompt-meta">Intent: {{ intent.slug }} · Ruta local: {{ intent.slug }}</small>
+              </div>
+            }
 
             @if (detailTab() === 'backlog') {
               <div class="detail-section backlog-detail">

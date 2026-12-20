@@ -2802,3 +2802,21 @@ code {
 .document-evidence-list { display: grid; gap: 0.45rem; padding-left: 1.2rem; }
 .document-evidence-list a { color: #1d4ed8; }
 .document-evidence-list small { color: #64748b; }
+
+.sidebar-users { margin-top: 16px; padding: 12px; border: 1px solid #24324a; border-radius: 10px; background: #111c30; }
+.sidebar-users p { margin: 0 0 8px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #93a7c4; }
+.user-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1f2b40; font-size: 12px; }
+.user-row:last-child { border-bottom: 0; }
+.user-name { color: #e5edf7; }
+.user-role { color: #93c5fd; }
+.users-error, .users-empty { color: #fca5a5; font-size: 11px; }
+
+.business-prompt-block { margin: 16px 0; padding: 14px 16px; border: 1px solid #dbe4f0; border-radius: 12px; background: #f8fafc; }
+.business-prompt-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.business-prompt-head strong { display: block; color: #0f172a; margin-top: 4px; }
+.business-prompt-actions { display: flex; align-items: center; gap: 10px; }
+.business-prompt-input { width: 100%; box-sizing: border-box; min-height: 96px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 13px; resize: vertical; background: #fff; color: #0f172a; }
+.business-prompt-input:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+.prompt-save { padding: 7px 12px; border: 1px solid #2563eb; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; font: inherit; font-size: 12px; }
+.prompt-save:disabled { opacity: .7; cursor: default; }
+.prompt-saved { color: #15803d; font-size: 12px; }
